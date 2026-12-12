@@ -18,17 +18,17 @@ Pour claude.ai, l'utilisateur choisit son fichier d'export, sélectionne les pro
 
 Un fichier invalide, un projet sans instructions ou une entrée déjà importée doit être signalé dans la liste sans interrompre les autres imports. Les erreurs indiquent le nom de fichier ou du projet, sans recopier son contenu.
 
-## Limites et décisions à confirmer
+## Décisions validées
 
-- Le format réel de `projects.json` doit être contrôlé sur un export claude.ai récent avant de figer le parseur.
-- Les documents de connaissance d'un projet peuvent devenir des savoir-faire Jarvis rattachés à l'agent ; il faut confirmer si l'import doit les inclure et comment les présenter avant de coder cette partie.
-- Le parcours ci-dessus suppose que plusieurs fichiers Claude Code peuvent être sélectionnés en une fois. L'alternative est un import d'un dossier complet, ce qui demande de parcourir les répertoires locaux côté serveur.
+- Faire confiance au format observé de `projects.json` pour cette première version, sans bloquer l'import en attendant un export de contrôle.
+- Importer les documents de connaissance en skills limités au nouvel agent.
+- La sélection de plusieurs fichiers `.md` Claude Code convient ; il n'est pas nécessaire de parcourir automatiquement un dossier local.
 - Les modèles épinglés et outils Claude n'ont pas d'équivalent fiable dans Jarvis : ils ne sont pas transférés.
 
 ## Découpage d'implémentation proposé
 
-1. Import Claude Code depuis des fichiers `.md` choisis par l'utilisateur, avec aperçu, validation et création via les routes d'agents existantes.
-2. Import des projets depuis `projects.json` choisi dans l'export, après validation du format avec un export réel.
-3. Import des documents de connaissance comme savoir-faire uniquement après décision sur leur traitement.
+1. Import Claude Code depuis plusieurs fichiers `.md` choisis par l'utilisateur ; nom, description et consigne sont repris via les routes d'agents existantes.
+2. Import des projets depuis `projects.json` choisi dans l'export extrait ; nom, description et instructions deviennent un agent.
+3. Importer les documents de connaissance de chaque projet comme skills associés à cet agent.
 
 L'interface ajoute les nouvelles chaînes dans les fichiers i18n et une astuce d'accueil traduite. Aucun accès réseau à Claude n'est nécessaire.
