@@ -1163,6 +1163,10 @@ function connectHotkeys() {
       case "open-ai-settings":
         openSetup("", "ia");
         break;
+      case "open-connectors-settings":
+        openSetup("", "connecteurs");
+        if (window.loadConnectors) window.loadConnectors();
+        break;
       case "ctrlwin-tap":
         if (listenMode === "handsfree") toggleHandsFree();
         break;

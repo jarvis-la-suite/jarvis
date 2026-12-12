@@ -829,7 +829,7 @@ const eventClients = new Set();
 let pendingHotkey = null; // A window that is still opening misses the event, so it gets the last hotkey replayed.
 // "dictate-note" precedes dictate-start / continuous-dictation-on when the text goes into the open note, not into another app.
 // "continuous-dictation-on" / "-off" are the state events of continuous dictation (bubble, cursor sphere).
-const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "show"];
+const HOTKEYS = ["assistant-start", "ptt-start", "dictate-start", "dictate-note", "ptt-stop", "ctrlwin-tap", "handsfree-on", "handsfree-toggle", "continuous-dictation-on", "continuous-dictation-off", "open-ai-settings", "open-connectors-settings", "show"];
 let pageView = "dialog"; // The view shown by the page; the launcher needs it to route Ctrl + Windows, and cannot see inside the page.
 
 function broadcast(action) {
@@ -1617,6 +1617,15 @@ const server = http.createServer(async (req, res) => {
         if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
         meetings.sendRecorder({ cmd: "assistant" });
         wakeLog("Assistant : ouvert depuis la page");
+        return sendJson(res, 200, { ok: true });
+      }
+      if (url === "/api/assistant/settings") {
+        if (process.platform !== "win32") {
+          broadcast("open-connectors-settings");
+          return sendJson(res, 200, { ok: true });
+        }
+        if (!meetings.publicState().recorderReady) return sendJson(res, 200, { error: "Jarvis.exe (l'icône près de l'horloge) doit être lancé pour cette action. Relance Jarvis depuis le menu Démarrer." });
+        meetings.sendRecorder({ cmd: "assistant-connectors" });
         return sendJson(res, 200, { ok: true });
       }
       if (url === "/api/assistant/capture") {

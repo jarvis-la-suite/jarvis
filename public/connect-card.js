@@ -1,7 +1,5 @@
 // "Connecter le MCP" card: the model answered that it needs a service whose MCP server is added but not
-// connected ([[CONNECTER_MCP: nom]], mcp.js). Shared by the Dialogue (app.js): the button opens the settings
-// on "Connecteurs et outils". The Assistant (assistant-ui.js) only shows the sentence: the settings live in
-// the main window.
+// connected ([[CONNECTER_MCP: nom]], mcp.js). The button opens the main window's connector settings.
 (() => {
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
