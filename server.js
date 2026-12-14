@@ -2656,6 +2656,10 @@ server.on("error", (e) => {
 // The harnesses' folder chosen at installation (#372) is kept on the first launch only: JARVIS_HARNAIS_DIR
 // (install.sh), or the marker file the Windows setup writes in the data folder.
 harnais.firstRun(process.env.JARVIS_HARNAIS_DIR || (() => { try { return fs.readFileSync(path.join(DATA_DIR, "harnais-dossier.txt"), "utf8").trim(); } catch (_) { return ""; } })());
+// Keep-alive above the browser's idle reuse window: at the 5 s default, Chrome can send a request
+// (a POST is never retried) on the very socket the server just closed — « Impossible de joindre le moteur ».
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;   // must stay higher than keepAliveTimeout
 server.listen(PORT, "127.0.0.1", () => {
   console.log("==============================================");
   console.log(`  Jarvis est en ligne : http://localhost:${PORT}`);
