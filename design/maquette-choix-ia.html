@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Choix de l'IA : abonnements en tête, clés API ensuite (#565)</title>
+<style>
+  /* Maquette statique pour l'issue #565. Couleurs et tailles reprises des tokens de
+     public/style.css (voir design/correspondance.md) : six tailles de texte, palette violette.
+     Zéro dépendance, zéro JavaScript : deux écrans posés côte à côte. */
+  :root {
+    --violet-50: #faf8ff; --violet-100: #f3efff; --violet-150: #efe8ff; --violet-200: #e2d9fb;
+    --violet-300: #cdbdf9; --violet-500: #7c4dff; --violet-600: #6c3fe8; --violet-700: #5a2fd6; --violet-900: #3a2a72;
+    --gris-0: #ffffff; --gris-100: #f4f2f8; --gris-200: #ece8f4; --gris-300: #c9c1d9;
+    --gris-400: #a39db5; --gris-500: #8b84a0; --gris-600: #6b6585; --gris-700: #4a4362; --gris-900: #1f1835;
+    --vert-50: #e6f6ee; --vert-700: #1d8a5a; --vert-800: #17734b;
+    --ambre-50: #fff4e5; --ambre-900: #7a4a00;
+    --rouge-50: #fdecee; --rouge-700: #b93549;
+    --t12: 12px; --t14: 14px; --t16: 16px; --t18: 18px; --t24: 24px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--gris-100); color: var(--gris-900);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: var(--t16); line-height: 1.45;
+  }
+  header { max-width: 1180px; margin: 0 auto 24px; }
+  header h1 { font-size: var(--t24); margin: 0 0 4px; }
+  header p { font-size: var(--t14); color: var(--gris-600); margin: 0; }
+  .ecrans { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; }
+  .ecran { flex: 1 1 460px; background: var(--gris-0); border: 1px solid var(--gris-200); border-radius: 16px; padding: 20px; }
+  .ecran > h2 { font-size: var(--t18); margin: 0 0 4px; }
+  .ecran > .legende { font-size: var(--t14); color: var(--gris-600); margin: 0 0 16px; }
+
+  /* ---- carte d'IA (réutilisée partout) ---- */
+  .ia { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px;
+        background: none; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: inherit; }
+  .ia:hover, .ia:focus-visible { background: var(--violet-50); outline: 2px solid var(--violet-300); outline-offset: -2px; }
+  .logo { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+          font-size: var(--t14); font-weight: 700; color: var(--gris-0); }
+  .ia .texts { min-width: 0; }
+  .ia .nom { font-size: var(--t16); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ia .sous { font-size: var(--t14); color: var(--gris-500); }
+  .badge { font-size: var(--t12); font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge.ok     { background: var(--vert-50); color: var(--vert-800); }
+  .badge.atten  { background: var(--ambre-50); color: var(--ambre-900); }
+  .badge.gratuit{ background: var(--violet-100); color: var(--violet-700); }
+  .logo.claude { background: #d97757; }
+  .logo.chatgpt { background: #10a37f; }
+  .logo.gemini { background: #4285f4; }
+  .logo.groq { background: #f55036; }
+  .logo.openai { background: #10a37f; }
+  .logo.anthropic { background: #d97757; }
+  .logo.mistral { background: #ff7000; }
+  .logo.openrouter { background: #6b6585; }
+  .logo.local { background: var(--violet-600); }
+  .logo.autre { background: var(--gris-400); }
+
+  /* ---- écran 1 : menu « + Ajouter une IA » ---- */
+  .menu { border: 1px solid var(--gris-200); border-radius: 16px; background: var(--gris-0);
+          box-shadow: 0 12px 32px rgba(40, 20, 90, 0.12); overflow: hidden; max-width: 520px; margin: 0 auto; }
+  .groupe { padding: 8px; }
+  .groupe + .groupe { border-top: 1px solid var(--gris-200); }
+  .groupe h3 { font-size: var(--t12); text-transform: uppercase; letter-spacing: 0.06em; color: var(--gris-500);
+               margin: 8px 12px 4px; font-weight: 600; }
+  .groupe .note { font-size: var(--t12); color: var(--gris-400); margin: 0 12px 4px; }
+
+  /* ---- écran 2 : guide de premier lancement ---- */
+  .guide { max-width: 520px; margin: 0 auto; }
+  .guide .etape { font-size: var(--t12); color: var(--gris-500); margin: 0 0 4px; }
+  .guide h2 { font-size: var(--t24); margin: 0 0 8px; }
+  .detecte { border: 1px solid var(--vert-50); background: var(--vert-50); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .detecte .titre { font-size: var(--t14); font-weight: 600; color: var(--vert-800); margin: 0 0 2px; }
+  .detecte p { font-size: var(--t14); color: var(--gris-700); margin: 0 0 10px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: var(--t14); font-weight: 600; padding: 8px 16px; border-radius: 999px;
+         border: 1px solid var(--gris-300); background: var(--gris-0); color: var(--gris-700); cursor: pointer; }
+  .btn.primaire { background: var(--violet-600); border-color: var(--violet-600); color: var(--gris-0); }
+  .btn.primaire:hover { background: var(--violet-700); }
+  .choix { display: grid; gap: 8px; margin: 12px 0; }
+  .choix .ia { border: 1px solid var(--gris-200); border-radius: 12px; }
+  .choix .ia:hover, .choix .ia:focus-visible { border-color: var(--violet-300); }
+  .pied { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .passer { font-size: var(--t14); color: var(--gris-500); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  .confid { font-size: var(--t12); color: var(--gris-500); margin: 16px 0 0; }
+  .confid a { color: var(--violet-700); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Maquette — choisir son IA : les abonnements en tête (#565)</h1>
+  <p>Deux écrans : le menu « + Ajouter une IA » des réglages, et l'étape « Ajoute ta première IA » du guide de premier lancement. Statique, aux tokens de style.css.</p>
+</header>
+
+<div class="ecrans">
+
+  <!-- ============ ÉCRAN 1 : le menu des réglages ============ -->
+  <section class="ecran" aria-labelledby="t1">
+    <h2 id="t1">1. Menu « + Ajouter une IA » (Réglages &gt; IA)</h2>
+    <p class="legende">Deux parties : les abonnements (pas de clé) tout en haut, puis les clés API. Tout à la fin, ce qui existait déjà : modèles et services locaux, API non référencée.</p>
+
+    <div class="menu" role="menu" aria-label="Ajouter une IA">
+      <div class="groupe">
+        <h3>Avec ton abonnement — pas de clé API</h3>
+        <p class="note">Jarvis passe par le CLI déjà connecté sur ton ordinateur.</p>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo claude" aria-hidden="true">Cl</span>
+          <span class="texts">
+            <span class="nom">Claude (abonnement) <span class="badge ok">Claude Code détecté</span></span>
+            <span class="sous">Pro, Max ou Team · via Claude Code, déjà connecté</span>
+          </span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo chatgpt" aria-hidden="true">GPT</span>
+          <span class="texts">
+            <span class="nom">ChatGPT (abonnement) <span class="badge atten">à connecter</span></span>
+            <span class="sous">Plus, Pro ou Business · via Codex CLI</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="groupe">
+        <h3>Avec une clé API</h3>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo gemini" aria-hidden="true">G</span>
+          <span class="texts">
+            <span class="nom">Google (Gemini) <span class="badge gratuit">gratuit</span></span>
+            <span class="sous">IA gratuite, utilisée par défaut, attention à la confidentialité !</span>
+          </span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo groq" aria-hidden="true">Q</span>
+          <span class="texts">
+            <span class="nom">Groq <span class="badge gratuit">gratuit</span></span>
+            <span class="sous">IA gratuite et très rapide</span>
+          </span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo openai" aria-hidden="true">O</span>
+          <span class="texts"><span class="nom">OpenAI</span><span class="sous">Clé API, facturée à la requête</span></span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo anthropic" aria-hidden="true">Cl</span>
+          <span class="texts"><span class="nom">Anthropic (Claude)</span><span class="sous">Clé API, facturée à la requête</span></span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo mistral" aria-hidden="true">M</span>
+          <span class="texts"><span class="nom">Mistral AI (Mistral)</span><span class="sous">IA française</span></span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo openrouter" aria-hidden="true">OR</span>
+          <span class="texts"><span class="nom">OpenRouter</span><span class="sous">Comparez et utilisez différents modèles</span></span>
+        </button>
+      </div>
+
+      <div class="groupe">
+        <h3>Sur ton ordinateur et services à toi — déjà là aujourd'hui</h3>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo local" aria-hidden="true">PC</span>
+          <span class="texts">
+            <span class="nom">IA locale / importer un modèle <span class="badge ok">Ollama détecté</span></span>
+            <span class="sous">Ollama, LM Studio, llama.cpp, Jan… ou un fichier .gguf</span>
+          </span>
+        </button>
+        <button class="ia" role="menuitem" type="button">
+          <span class="logo autre" aria-hidden="true">+</span>
+          <span class="texts">
+            <span class="nom">Ajouter une API non référencée</span>
+            <span class="sous">Autre service compatible OpenAI (Scaleway, Infomaniak, etc.)</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ÉCRAN 2 : première installation ============ -->
+  <section class="ecran" aria-labelledby="t2">
+    <h2 id="t2">2. Guide de premier lancement — « Ajoute ta première IA »</h2>
+    <p class="legende">Aujourd'hui, l'étape demande une clé Gemini. Proposition : Jarvis regarde d'abord ce qu'il y a déjà sur le PC (Claude Code, Codex, Ollama) et propose de l'utiliser en un clic. La clé Gemini devient un choix parmi d'autres, pas un passage obligé.</p>
+
+    <div class="guide">
+      <p class="etape">Étape 2 sur 4 — Langue · <strong>IA</strong> · Micro · Voix</p>
+      <h2>Ajoute ta première IA</h2>
+
+      <div class="detecte">
+        <p class="titre">Sur ton ordinateur, Jarvis a trouvé :</p>
+        <p><strong>Claude Code</strong>, connecté avec ton abonnement Max. Tu peux l'utiliser tout de suite, sans clé API.</p>
+        <div class="actions">
+          <button class="btn primaire" type="button">Utiliser Claude (mon abonnement)</button>
+          <button class="btn" type="button">Voir un autre choix</button>
+        </div>
+      </div>
+
+      <div class="choix" role="list">
+        <button class="ia" role="listitem" type="button">
+          <span class="logo chatgpt" aria-hidden="true">GPT</span>
+          <span class="texts">
+            <span class="nom">J'ai un abonnement ChatGPT</span>
+            <span class="sous">Installer Codex CLI, puis se connecter une fois dans le navigateur</span>
+          </span>
+        </button>
+        <button class="ia" role="listitem" type="button">
+          <span class="logo gemini" aria-hidden="true">G</span>
+          <span class="texts">
+            <span class="nom">Une clé API gratuite <span class="badge gratuit">Gemini</span></span>
+            <span class="sous">Coller une clé gratuite de Google AI Studio (en deux clics)</span>
+          </span>
+        </button>
+        <button class="ia" role="listitem" type="button">
+          <span class="logo local" aria-hidden="true">PC</span>
+          <span class="texts">
+            <span class="nom">Tout sur mon ordinateur</span>
+            <span class="sous">Installer Ollama, ou importer un fichier .gguf — sans internet</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="pied">
+        <button class="passer" type="button">Passer cette étape (je brancherai une IA plus tard)</button>
+        <button class="btn primaire" type="button">Continuer</button>
+      </div>
+
+      <p class="confid">Ce que Jarvis envoie à chaque choix est résumé dans <a href="#">« Où vont tes données »</a>.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
