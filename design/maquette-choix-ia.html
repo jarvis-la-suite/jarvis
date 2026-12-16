@@ -3,224 +3,357 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maquette — Choix de l'IA : abonnements en tête, clés API ensuite (#565)</title>
+<title>Maquette : choisir son IA, abonnements en tête (#565)</title>
 <style>
-  /* Maquette statique pour l'issue #565. Couleurs et tailles reprises des tokens de
-     public/style.css (voir design/correspondance.md) : six tailles de texte, palette violette.
-     Zéro dépendance, zéro JavaScript : deux écrans posés côte à côte. */
+  /* Maquette statique pour l'issue #565. Tokens copiés du bloc :root de public/style.css,
+     classes calquées sur .ai-menu / .ai-option / .wel-box. Zéro dépendance, zéro JavaScript :
+     les logos sont ceux de public/logos/, référencés en relatif. */
   :root {
-    --violet-50: #faf8ff; --violet-100: #f3efff; --violet-150: #efe8ff; --violet-200: #e2d9fb;
-    --violet-300: #cdbdf9; --violet-500: #7c4dff; --violet-600: #6c3fe8; --violet-700: #5a2fd6; --violet-900: #3a2a72;
-    --gris-0: #ffffff; --gris-100: #f4f2f8; --gris-200: #ece8f4; --gris-300: #c9c1d9;
-    --gris-400: #a39db5; --gris-500: #8b84a0; --gris-600: #6b6585; --gris-700: #4a4362; --gris-900: #1f1835;
-    --vert-50: #e6f6ee; --vert-700: #1d8a5a; --vert-800: #17734b;
-    --ambre-50: #fff4e5; --ambre-900: #7a4a00;
-    --rouge-50: #fdecee; --rouge-700: #b93549;
-    --t12: 12px; --t14: 14px; --t16: 16px; --t18: 18px; --t24: 24px;
+    --couleur-violet-50: #faf8ff; --couleur-violet-100: #f3efff; --couleur-violet-150: #efe8ff;
+    --couleur-violet-200: #e2d9fb; --couleur-violet-300: #cdbdf9; --couleur-violet-500: #7c4dff;
+    --couleur-violet-600: #6c3fe8; --couleur-violet-700: #5a2fd6; --couleur-violet-900: #3a2a72;
+    --couleur-gris-0: #ffffff; --couleur-gris-50: #fdfcff; --couleur-gris-100: #f4f2f8;
+    --couleur-gris-200: #ece8f4; --couleur-gris-300: #c9c1d9; --couleur-gris-400: #a39db5;
+    --couleur-gris-500: #8b84a0; --couleur-gris-600: #6b6585; --couleur-gris-700: #4a4362;
+    --couleur-gris-900: #1f1835;
+    --couleur-rouge-50: #fdecee; --couleur-rouge-700: #b93549;
+    --couleur-vert-50: #e6f6ee; --couleur-vert-700: #1d8a5a; --couleur-vert-800: #17734b;
+    --couleur-ambre-50: #fff4e5; --couleur-ambre-900: #7a4a00;
+    --couleur-violet-500-voile: rgba(124, 77, 255, 0.14);
+    --couleur-violet-700-ombre: rgba(90, 47, 214, 0.08);
+    --couleur-violet-700-ombre-forte: rgba(90, 47, 214, 0.25);
+    --couleur-encre-ombre-forte: rgba(40, 20, 90, 0.16);
+    --degrade-texte: linear-gradient(135deg, var(--couleur-violet-500) 0%, #a53fca 45%, #c2416f 72%, #c44e1c 100%);
+    --espace-2: 2px; --espace-4: 4px; --espace-6: 6px; --espace-8: 8px; --espace-12: 12px;
+    --espace-16: 16px; --espace-20: 20px; --espace-24: 24px;
+    --arrondi-4: 4px; --arrondi-8: 8px; --arrondi-12: 12px; --arrondi-16: 16px; --arrondi-pilule: 999px;
+    --taille-12: 12px; --taille-14: 14px; --taille-16: 16px; --taille-18: 18px; --taille-24: 24px;
+    --graisse-moyen: 500; --graisse-semi-gras: 600;
+    --trait-1: 1px;
+    --police-texte: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --police-titre: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --fond-page: var(--couleur-gris-50); --fond-surface: var(--couleur-gris-0);
+    --fond-lavande: var(--couleur-violet-100);
+    --texte-principal: var(--couleur-gris-900); --texte-secondaire: var(--couleur-gris-600);
+    --texte-accent-fort: var(--couleur-violet-700); --texte-sur-accent: var(--couleur-gris-0);
+    --icone-discret: var(--couleur-gris-500);
+    --bordure-discrete: var(--couleur-gris-200);
+    --action-principale: var(--couleur-violet-500);
+    --ink: var(--texte-principal); --muted: var(--texte-secondaire);
+    --line: var(--bordure-discrete); --deep: var(--texte-accent-fort);
+    --accent: var(--action-principale);
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 24px; background: var(--gris-100); color: var(--gris-900);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: var(--t16); line-height: 1.45;
+    margin: 0; padding: var(--espace-24); color: var(--ink); font-family: var(--police-texte);
+    font-size: var(--taille-16); line-height: 1.45;
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(124, 77, 255, 0.07), transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(255, 146, 64, 0.07), transparent 45%),
+      radial-gradient(ellipse at 50% 30%, var(--fond-surface) 0%, #fbfaff 45%, #f1ecfb 100%);
   }
-  header { max-width: 1180px; margin: 0 auto 24px; }
-  header h1 { font-size: var(--t24); margin: 0 0 4px; }
-  header p { font-size: var(--t14); color: var(--gris-600); margin: 0; }
-  .ecrans { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; }
-  .ecran { flex: 1 1 460px; background: var(--gris-0); border: 1px solid var(--gris-200); border-radius: 16px; padding: 20px; }
-  .ecran > h2 { font-size: var(--t18); margin: 0 0 4px; }
-  .ecran > .legende { font-size: var(--t14); color: var(--gris-600); margin: 0 0 16px; }
+  header.page { max-width: 1180px; margin: 0 auto var(--espace-24); }
+  header.page h1 { font-family: var(--police-titre); font-size: var(--taille-24); font-weight: 400; letter-spacing: .04em; margin: 0 0 var(--espace-4); }
+  header.page p { font-size: var(--taille-14); color: var(--muted); margin: 0; }
+  .ecrans { display: flex; gap: var(--espace-24); align-items: flex-start; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; }
+  .ecran { flex: 1 1 480px; min-width: 0; }
+  .ecran > h2 { font-size: var(--taille-18); font-weight: var(--graisse-semi-gras); margin: 0 0 var(--espace-4); }
+  .ecran > .legende { font-size: var(--taille-14); color: var(--muted); margin: 0 0 var(--espace-16); }
 
-  /* ---- carte d'IA (réutilisée partout) ---- */
-  .ia { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px;
-        background: none; border: 0; border-radius: 12px; cursor: pointer; font: inherit; color: inherit; }
-  .ia:hover, .ia:focus-visible { background: var(--violet-50); outline: 2px solid var(--violet-300); outline-offset: -2px; }
-  .logo { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
-          font-size: var(--t14); font-weight: 700; color: var(--gris-0); }
-  .ia .texts { min-width: 0; }
-  .ia .nom { font-size: var(--t16); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ia .sous { font-size: var(--t14); color: var(--gris-500); }
-  .badge { font-size: var(--t12); font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .badge.ok     { background: var(--vert-50); color: var(--vert-800); }
-  .badge.atten  { background: var(--ambre-50); color: var(--ambre-900); }
-  .badge.gratuit{ background: var(--violet-100); color: var(--violet-700); }
-  .logo.claude { background: #d97757; }
-  .logo.chatgpt { background: #10a37f; }
-  .logo.gemini { background: #4285f4; }
-  .logo.groq { background: #f55036; }
-  .logo.openai { background: #10a37f; }
-  .logo.anthropic { background: #d97757; }
-  .logo.mistral { background: #ff7000; }
-  .logo.openrouter { background: #6b6585; }
-  .logo.local { background: var(--violet-600); }
-  .logo.autre { background: var(--gris-400); }
+  /* ---- éléments communs, calqués sur l'app ---- */
+  .logo { width: 24px; height: 24px; flex: none; object-fit: contain; }
+  .badge { font-size: var(--taille-12); font-weight: var(--graisse-semi-gras); padding: 1px 8px; border-radius: var(--arrondi-pilule); white-space: nowrap; }
+  .badge.ok { background: var(--couleur-vert-50); color: var(--couleur-vert-800); }
+  .badge.atten { background: var(--couleur-ambre-50); color: var(--couleur-ambre-900); }
+  .ai-caps { display: inline-flex; align-items: center; gap: var(--espace-4); color: var(--icone-discret); flex: none; margin-inline-start: auto; }
+  .ai-cap { display: inline-flex; }
 
-  /* ---- écran 1 : menu « + Ajouter une IA » ---- */
-  .menu { border: 1px solid var(--gris-200); border-radius: 16px; background: var(--gris-0);
-          box-shadow: 0 12px 32px rgba(40, 20, 90, 0.12); overflow: hidden; max-width: 520px; margin: 0 auto; }
-  .groupe { padding: 8px; }
-  .groupe + .groupe { border-top: 1px solid var(--gris-200); }
-  .groupe h3 { font-size: var(--t12); text-transform: uppercase; letter-spacing: 0.06em; color: var(--gris-500);
-               margin: 8px 12px 4px; font-weight: 600; }
-  .groupe .note { font-size: var(--t12); color: var(--gris-400); margin: 0 12px 4px; }
+  /* ---- le menu « + Ajouter une IA » (public/style.css .ai-menu) ---- */
+  .pill-btn {
+    border: var(--trait-1) solid var(--line); background: var(--fond-surface); color: var(--deep);
+    border-radius: var(--arrondi-pilule); padding: var(--espace-8) 14px; cursor: pointer; white-space: nowrap;
+    font-size: var(--taille-14); font-family: inherit;
+  }
+  .pill-btn.primary { background: var(--degrade-texte); color: var(--texte-sur-accent); border-color: transparent; }
+  .ai-menu {
+    display: flex; flex-direction: column; gap: var(--espace-2); padding: var(--espace-6);
+    border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-12);
+    background: var(--fond-surface); box-shadow: 0 8px 28px var(--couleur-encre-ombre-forte);
+    width: min(440px, 100%);
+  }
+  .ai-groupe { padding: var(--espace-4) 0; }
+  .ai-groupe + .ai-groupe { border-top: var(--trait-1) solid var(--line); }
+  .ai-groupe h3 {
+    font-size: var(--taille-12); font-weight: var(--graisse-semi-gras); color: var(--muted);
+    text-transform: none; letter-spacing: .02em; margin: var(--espace-4) var(--espace-12) var(--espace-2);
+  }
+  .ai-groupe .note { font-size: var(--taille-12); color: var(--icone-discret); margin: 0 var(--espace-12) var(--espace-4); }
+  .ai-option {
+    display: flex; align-items: center; gap: var(--espace-12); width: 100%; text-align: start;
+    padding: var(--espace-8) var(--espace-12); border: none; border-radius: var(--arrondi-8);
+    background: none; cursor: pointer; font: inherit; color: inherit;
+  }
+  .ai-option:hover, .ai-option:focus-visible { background: var(--fond-lavande); outline: none; }
+  .ai-option-text { display: flex; flex-direction: column; gap: var(--espace-2); min-width: 0; }
+  .ai-option-text strong { font-size: var(--taille-14); font-weight: var(--graisse-moyen); color: var(--ink); display: flex; align-items: center; gap: var(--espace-8); }
+  .ai-option-sub { font-size: var(--taille-12); color: var(--muted); }
 
-  /* ---- écran 2 : guide de premier lancement ---- */
-  .guide { max-width: 520px; margin: 0 auto; }
-  .guide .etape { font-size: var(--t12); color: var(--gris-500); margin: 0 0 4px; }
-  .guide h2 { font-size: var(--t24); margin: 0 0 8px; }
-  .detecte { border: 1px solid var(--vert-50); background: var(--vert-50); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
-  .detecte .titre { font-size: var(--t14); font-weight: 600; color: var(--vert-800); margin: 0 0 2px; }
-  .detecte p { font-size: var(--t14); color: var(--gris-700); margin: 0 0 10px; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn { font: inherit; font-size: var(--t14); font-weight: 600; padding: 8px 16px; border-radius: 999px;
-         border: 1px solid var(--gris-300); background: var(--gris-0); color: var(--gris-700); cursor: pointer; }
-  .btn.primaire { background: var(--violet-600); border-color: var(--violet-600); color: var(--gris-0); }
-  .btn.primaire:hover { background: var(--violet-700); }
-  .choix { display: grid; gap: 8px; margin: 12px 0; }
-  .choix .ia { border: 1px solid var(--gris-200); border-radius: 12px; }
-  .choix .ia:hover, .choix .ia:focus-visible { border-color: var(--violet-300); }
-  .pied { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
-  .passer { font-size: var(--t14); color: var(--gris-500); background: none; border: 0; cursor: pointer; text-decoration: underline; }
-  .confid { font-size: var(--t12); color: var(--gris-500); margin: 16px 0 0; }
-  .confid a { color: var(--violet-700); }
+  /* ---- écran 1 : la popup ouverte dans Réglages ---- */
+  .reglages {
+    background: var(--fond-surface); border: var(--trait-1) solid var(--line); border-radius: var(--arrondi-16);
+    padding: var(--espace-20) var(--espace-24); max-width: 520px;
+  }
+  /* la popup ouverte, montrée en flux sous le bouton : mêmes valeurs que .ai-add-wrap .ai-menu */
+  .reglages .ai-menu { width: 440px; max-width: 100%; margin-top: var(--espace-24); }
+
+  /* ---- écran 2 : le guide de premier lancement (.wel-box) ---- */
+  .wel-box {
+    max-width: 620px; background: var(--fond-surface); border: var(--trait-1) solid var(--line);
+    border-radius: 18px; padding: var(--espace-20) var(--espace-24);
+    box-shadow: 0 30px 80px var(--couleur-violet-700-ombre-forte);
+  }
+  .wel-dots { display: flex; gap: var(--espace-6); list-style: none; padding: 0; margin: var(--espace-2) 0 14px; }
+  .wel-dots li { width: 28px; height: 4px; margin: 0; border-radius: var(--arrondi-4); background: var(--line); }
+  .wel-dots li.on { background: var(--accent); }
+  .wel-count { font-size: var(--taille-12); color: var(--muted); margin: 0 0 var(--espace-4); }
+  .wel-step h2 {
+    font-family: var(--police-titre); font-size: var(--taille-24); font-weight: 400;
+    color: var(--deep); letter-spacing: .06em; margin: 0 0 var(--espace-8);
+  }
+  .wel-trouve {
+    margin: 0 0 var(--espace-12); padding: var(--espace-12) var(--espace-16);
+    border-radius: var(--arrondi-12); background: var(--couleur-violet-100); color: var(--couleur-violet-700);
+    font-size: var(--taille-14);
+  }
+  .wel-trouve .titre { font-weight: var(--graisse-semi-gras); margin: 0 0 var(--espace-2); }
+  .wel-trouve p { margin: 0 0 var(--espace-8); color: var(--couleur-gris-700); }
+  .wel-trouve .actions { display: flex; gap: var(--espace-8); flex-wrap: wrap; }
+  .wel-menu-titre { font-size: var(--taille-12); color: var(--muted); margin: 0 0 var(--espace-4); }
+  .modal-foot { display: flex; gap: var(--espace-16); align-items: center; margin-top: var(--espace-16); }
+  .wel-foot .link-btn { background: none; border: none; color: var(--deep); cursor: pointer; padding: 0; font-size: var(--taille-14); font-family: inherit; }
+  .wel-foot .link-btn.plus-tard { margin-right: auto; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Maquette — choisir son IA : les abonnements en tête (#565)</h1>
-  <p>Deux écrans : le menu « + Ajouter une IA » des réglages, et l'étape « Ajoute ta première IA » du guide de premier lancement. Statique, aux tokens de style.css.</p>
+<header class="page">
+  <h1>Choisir son IA : les abonnements en tête (#565)</h1>
+  <p>Deux écrans aux règles de l'app : le menu « + Ajouter une IA » de Réglages, et l'étape « Ajoute ta première IA » du guide de premier lancement. Textes existants inchangés.</p>
 </header>
 
 <div class="ecrans">
 
-  <!-- ============ ÉCRAN 1 : le menu des réglages ============ -->
+  <!-- ============ ÉCRAN 1 : la popup dans Réglages ============ -->
   <section class="ecran" aria-labelledby="t1">
-    <h2 id="t1">1. Menu « + Ajouter une IA » (Réglages &gt; IA)</h2>
-    <p class="legende">Deux parties : les abonnements (pas de clé) tout en haut, puis les clés API. Tout à la fin, ce qui existait déjà : modèles et services locaux, API non référencée.</p>
+    <h2 id="t1">1. Menu « + Ajouter une IA » (Réglages &gt; Intelligence artificielle)</h2>
+    <p class="legende">Deux questions en tête : abonnement, puis clé API. Tout à la fin, ce qui existe déjà.</p>
 
-    <div class="menu" role="menu" aria-label="Ajouter une IA">
-      <div class="groupe">
-        <h3>Avec ton abonnement — pas de clé API</h3>
-        <p class="note">Jarvis passe par le CLI déjà connecté sur ton ordinateur.</p>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo claude" aria-hidden="true">Cl</span>
-          <span class="texts">
-            <span class="nom">Claude (abonnement) <span class="badge ok">Claude Code détecté</span></span>
-            <span class="sous">Pro, Max ou Team · via Claude Code, déjà connecté</span>
-          </span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo chatgpt" aria-hidden="true">GPT</span>
-          <span class="texts">
-            <span class="nom">ChatGPT (abonnement) <span class="badge atten">à connecter</span></span>
-            <span class="sous">Plus, Pro ou Business · via Codex CLI</span>
-          </span>
-        </button>
-      </div>
+    <div class="reglages">
+      <div class="ai-add-wrap">
+        <button type="button" class="pill-btn">+ Ajouter une IA</button>
 
-      <div class="groupe">
-        <h3>Avec une clé API</h3>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo gemini" aria-hidden="true">G</span>
-          <span class="texts">
-            <span class="nom">Google (Gemini) <span class="badge gratuit">gratuit</span></span>
-            <span class="sous">IA gratuite, utilisée par défaut, attention à la confidentialité !</span>
-          </span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo groq" aria-hidden="true">Q</span>
-          <span class="texts">
-            <span class="nom">Groq <span class="badge gratuit">gratuit</span></span>
-            <span class="sous">IA gratuite et très rapide</span>
-          </span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo openai" aria-hidden="true">O</span>
-          <span class="texts"><span class="nom">OpenAI</span><span class="sous">Clé API, facturée à la requête</span></span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo anthropic" aria-hidden="true">Cl</span>
-          <span class="texts"><span class="nom">Anthropic (Claude)</span><span class="sous">Clé API, facturée à la requête</span></span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo mistral" aria-hidden="true">M</span>
-          <span class="texts"><span class="nom">Mistral AI (Mistral)</span><span class="sous">IA française</span></span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo openrouter" aria-hidden="true">OR</span>
-          <span class="texts"><span class="nom">OpenRouter</span><span class="sous">Comparez et utilisez différents modèles</span></span>
-        </button>
-      </div>
+        <div class="ai-menu" role="menu" aria-label="Ajouter une IA">
+          <div class="ai-groupe">
+            <h3>Tu as un abonnement ?</h3>
+            <p class="note">Jarvis passe par le CLI déjà connecté sur ton ordinateur, sans clé API.</p>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/claude.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Claude (abonnement) <span class="badge ok">Claude Code détecté</span></strong>
+                <span class="ai-option-sub">Pro, Max ou Team · via Claude Code</span>
+              </span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/openai.svg" alt="">
+              <span class="ai-option-text">
+                <strong>ChatGPT (abonnement) <span class="badge atten">à connecter</span></strong>
+                <span class="ai-option-sub">Plus, Pro ou Business · via Codex CLI</span>
+              </span>
+            </button>
+          </div>
 
-      <div class="groupe">
-        <h3>Sur ton ordinateur et services à toi — déjà là aujourd'hui</h3>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo local" aria-hidden="true">PC</span>
-          <span class="texts">
-            <span class="nom">IA locale / importer un modèle <span class="badge ok">Ollama détecté</span></span>
-            <span class="sous">Ollama, LM Studio, llama.cpp, Jan… ou un fichier .gguf</span>
-          </span>
-        </button>
-        <button class="ia" role="menuitem" type="button">
-          <span class="logo autre" aria-hidden="true">+</span>
-          <span class="texts">
-            <span class="nom">Ajouter une API non référencée</span>
-            <span class="sous">Autre service compatible OpenAI (Scaleway, Infomaniak, etc.)</span>
-          </span>
-        </button>
+          <div class="ai-groupe">
+            <h3>Tu as une clé API ?</h3>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/gemini.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Google (Gemini)</strong>
+                <span class="ai-option-sub">IA gratuite, utilisée par défaut, attention à la confidentialité !</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/openai.svg" alt="">
+              <span class="ai-option-text"><strong>OpenAI</strong></span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/claude.svg" alt="">
+              <span class="ai-option-text"><strong>Anthropic (Claude)</strong></span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/mistral.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Mistral AI (Mistral)</strong>
+                <span class="ai-option-sub">IA française</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/groq.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Groq</strong>
+                <span class="ai-option-sub">IA gratuite et très rapide</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/openrouter.svg" alt="">
+              <span class="ai-option-text">
+                <strong>OpenRouter</strong>
+                <span class="ai-option-sub">Comparez et utilisez différents modèles</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+          </div>
+
+          <div class="ai-groupe">
+            <h3>Sur ton ordinateur et tes services</h3>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/ollama.svg" alt="">
+              <span class="ai-option-text">
+                <strong>IA locale</strong>
+                <span class="ai-option-sub">Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="menuitem" type="button">
+              <img class="logo" src="../public/logos/other.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Autre service compatible OpenAI</strong>
+                <span class="ai-option-sub">Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ ÉCRAN 2 : première installation ============ -->
+  <!-- ============ ÉCRAN 2 : guide de premier lancement ============ -->
   <section class="ecran" aria-labelledby="t2">
-    <h2 id="t2">2. Guide de premier lancement — « Ajoute ta première IA »</h2>
-    <p class="legende">Aujourd'hui, l'étape demande une clé Gemini. Proposition : Jarvis regarde d'abord ce qu'il y a déjà sur le PC (Claude Code, Codex, Ollama) et propose de l'utiliser en un clic. La clé Gemini devient un choix parmi d'autres, pas un passage obligé.</p>
+    <h2 id="t2">2. Guide de premier lancement, étape « Ajoute ta première IA »</h2>
+    <p class="legende">La boîte .wel-box de welcome.js, avec le menu ouvert en ligne (comme aujourd'hui). Jarvis regarde d'abord ce qui est déjà connecté sur le PC.</p>
 
-    <div class="guide">
-      <p class="etape">Étape 2 sur 4 — Langue · <strong>IA</strong> · Micro · Voix</p>
-      <h2>Ajoute ta première IA</h2>
+    <div class="wel-box">
+      <ol class="wel-dots" aria-hidden="true"><li></li><li class="on"></li><li></li><li></li></ol>
+      <p class="wel-count">Étape 2 sur 4</p>
 
-      <div class="detecte">
-        <p class="titre">Sur ton ordinateur, Jarvis a trouvé :</p>
-        <p><strong>Claude Code</strong>, connecté avec ton abonnement Max. Tu peux l'utiliser tout de suite, sans clé API.</p>
-        <div class="actions">
-          <button class="btn primaire" type="button">Utiliser Claude (mon abonnement)</button>
-          <button class="btn" type="button">Voir un autre choix</button>
+      <section class="wel-step">
+        <h2 tabindex="-1">Ajoute ta première IA</h2>
+
+        <div class="wel-trouve">
+          <p class="titre">Sur ton ordinateur, Jarvis a trouvé Claude Code, connecté avec ton abonnement Max.</p>
+          <p>Tu peux l'utiliser tout de suite, sans clé API.</p>
+          <div class="actions">
+            <button type="button" class="pill-btn primary">Utiliser Claude (mon abonnement)</button>
+            <button type="button" class="pill-btn">Voir un autre choix</button>
+          </div>
         </div>
-      </div>
 
-      <div class="choix" role="list">
-        <button class="ia" role="listitem" type="button">
-          <span class="logo chatgpt" aria-hidden="true">GPT</span>
-          <span class="texts">
-            <span class="nom">J'ai un abonnement ChatGPT</span>
-            <span class="sous">Installer Codex CLI, puis se connecter une fois dans le navigateur</span>
-          </span>
-        </button>
-        <button class="ia" role="listitem" type="button">
-          <span class="logo gemini" aria-hidden="true">G</span>
-          <span class="texts">
-            <span class="nom">Une clé API gratuite <span class="badge gratuit">Gemini</span></span>
-            <span class="sous">Coller une clé gratuite de Google AI Studio (en deux clics)</span>
-          </span>
-        </button>
-        <button class="ia" role="listitem" type="button">
-          <span class="logo local" aria-hidden="true">PC</span>
-          <span class="texts">
-            <span class="nom">Tout sur mon ordinateur</span>
-            <span class="sous">Installer Ollama, ou importer un fichier .gguf — sans internet</span>
-          </span>
-        </button>
-      </div>
+        <p class="wel-menu-titre">Ou choisis autre chose :</p>
+        <div class="ai-menu" role="list" aria-label="Ajouter une IA">
+          <div class="ai-groupe">
+            <h3>Tu as un abonnement ?</h3>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/claude.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Claude (abonnement) <span class="badge ok">Claude Code détecté</span></strong>
+                <span class="ai-option-sub">Pro, Max ou Team · via Claude Code</span>
+              </span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/openai.svg" alt="">
+              <span class="ai-option-text">
+                <strong>ChatGPT (abonnement) <span class="badge atten">à connecter</span></strong>
+                <span class="ai-option-sub">Plus, Pro ou Business · via Codex CLI</span>
+              </span>
+            </button>
+          </div>
 
-      <div class="pied">
-        <button class="passer" type="button">Passer cette étape (je brancherai une IA plus tard)</button>
-        <button class="btn primaire" type="button">Continuer</button>
-      </div>
+          <div class="ai-groupe">
+            <h3>Tu as une clé API ?</h3>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/gemini.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Google (Gemini)</strong>
+                <span class="ai-option-sub">IA gratuite, utilisée par défaut, attention à la confidentialité !</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/openai.svg" alt="">
+              <span class="ai-option-text"><strong>OpenAI</strong></span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/claude.svg" alt="">
+              <span class="ai-option-text"><strong>Anthropic (Claude)</strong></span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/mistral.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Mistral AI (Mistral)</strong>
+                <span class="ai-option-sub">IA française</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/groq.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Groq</strong>
+                <span class="ai-option-sub">IA gratuite et très rapide</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/openrouter.svg" alt="">
+              <span class="ai-option-text">
+                <strong>OpenRouter</strong>
+                <span class="ai-option-sub">Comparez et utilisez différents modèles</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span></span>
+            </button>
+          </div>
 
-      <p class="confid">Ce que Jarvis envoie à chaque choix est résumé dans <a href="#">« Où vont tes données »</a>.</p>
+          <div class="ai-groupe">
+            <h3>Sur ton ordinateur et tes services</h3>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/ollama.svg" alt="">
+              <span class="ai-option-text">
+                <strong>IA locale</strong>
+                <span class="ai-option-sub">Ollama, LM Studio, llama.cpp, Jan… sur votre ordinateur</span>
+              </span>
+              <span class="ai-caps" aria-hidden="true"><span class="ai-cap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span></span>
+            </button>
+            <button class="ai-option" role="listitem" type="button">
+              <img class="logo" src="../public/logos/other.svg" alt="">
+              <span class="ai-option-text">
+                <strong>Autre service compatible OpenAI</strong>
+                <span class="ai-option-sub">Connectez votre fournisseur via son API (Scaleway, Infomaniak, etc.)</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-foot wel-foot">
+          <button type="button" class="link-btn">← Retour</button>
+          <button type="button" class="link-btn plus-tard">Plus tard</button>
+          <button type="button" class="pill-btn primary">Continuer</button>
+        </div>
+      </section>
     </div>
   </section>
 
