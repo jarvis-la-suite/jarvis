@@ -9,7 +9,7 @@ members = [
 exclude = ["crates/nemos-tauri"]
 
 [workspace.package]
-version = "1.65.0"
+version = "1.65.1"
 edition = "2021"
 license = "MIT"
 
@@ -41,3 +41,8 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 [profile.release]
 strip = true
 lto = true
+
+# Stripping the build scripts and proc-macros breaks them with recent Xcode ("mis-aligned LINKEDIT"):
+# only the shipped program needs it.
+[profile.release.build-override]
+strip = false
