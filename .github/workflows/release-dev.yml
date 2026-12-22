@@ -16,6 +16,7 @@ permissions:
   actions: write
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: release-dev-to-main
@@ -139,7 +140,7 @@ jobs:
           # GitHub closes an issue only when the PR that says "Closes #n" lands on main; feature PRs land on dev,
           # so this release PR repeats their closing keywords
           closes=$(for n in $prs; do gh pr view "$n" --json body --jq '.body // ""' 2>/dev/null || true; done \
-            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(jarvis-la-suite/jarvis)?#[0-9]+' \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+(nemos-suite/nemos-desktop|jarvis-la-suite/jarvis)?#[0-9]+' \
             | grep -oE '[0-9]+$' | sort -nu || true)
           {
             printf 'Automated release of dev commit %s (version %s). CI passed on the exact dev commit.\n\n' "$DEV_SHA" "$VERSION"
@@ -156,6 +157,23 @@ jobs:
           [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'dev changed after CI passed'; exit 1; }
           gh pr merge "$number" --merge
           echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "closes=$(echo $closes)" >> "$GITHUB_OUTPUT"
+
+      - name: Close the issues the release delivers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.main_pr.outputs.number }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          CLOSES: ${{ steps.main_pr.outputs.closes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # GitHub does not close the linked issues of a PR merged with the workflow's own token: do it here
+          for issue in $CLOSES; do
+            state=$(gh issue view "$issue" --json state --jq .state 2>/dev/null || echo MISSING)
+            [[ "$state" == OPEN ]] || { echo "#$issue: $state, left as is"; continue; }
+            gh issue close "$issue" --reason completed --comment "Livré dans la $VERSION (PR de release #$PR_NUMBER)."
+          done
 
       - name: Tag main and publish the release
         env:
@@ -175,7 +193,7 @@ jobs:
           fi
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git tag -a "v$VERSION" "$merge_sha" -m "Jarvis $VERSION"
+          git tag -a "v$VERSION" "$merge_sha" -m "Nemos $VERSION"
           git push origin "refs/tags/v$VERSION"
           gh workflow run release.yml --ref "v$VERSION" -f publish=true
 
