@@ -55,7 +55,7 @@ Nemos starts with Windows and waits quietly (icon next to the clock).
 | See a past conversation | **☰** button at the top left: history, with **Reprendre** (Resume) or **Supprimer** (Delete). |
 | Fix your last question | Under the question: **Edit** puts it back in the text bar (the old one is removed when you send), **Cancel this exchange** removes it with its answer. An action already done is not undone, and Nemos reminds you. |
 | Get another answer | Under the last answer: **Redo**, or **Redo with…** to choose another model. |
-| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size. Kept in memory only, for the last 30 answers, keys masked. |
+| Understand a bad answer | Under the answer, **What was sent**: the model, your profile, the memories, meetings and results the AI had in front of it, with their size, and the tokens sent, read from cache and received (when the service counts them). Kept in memory only, for the last 30 answers, keys masked. |
 | Type while Nemos talks or thinks | If it talks, your message cuts its voice and goes. If it thinks, your text stays in the bar. After an error, **Try again** asks the question again. A draft survives a page reload. |
 | Change the key or the voice | **Settings** button (gear) at the top right. |
 | Dictate into another app (Notion, e-mail…) | Click in the app, **hold Ctrl + Windows**, speak, let go: the text is typed where your cursor is. Alternatively, **hold Ctrl and press Windows twice** to dictate continuously. |
@@ -286,7 +286,7 @@ To update, install the new version the same way: your key and notes are kept. Th
 | Try it without installing | `cargo run -p nemos-server` in `rust/`: keys and notes then stay in that folder. |
 
 **Recording a meeting** works as on Windows: your microphone ("Me") and the computer sound ("the others") are transcribed minute by minute.
-- **Mac**: the first time you record, macOS asks for two permissions for Nemos: the **microphone** and **screen recording**. Accept both. The screen is only used to hear the other participants: Nemos doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Nemos under **Microphone** and **Screen Recording**, then start the recording again. The computer sound needs macOS 13 or later; before that, only the microphone is recorded.
+- **Mac**: the first time you record, macOS asks for two permissions for Nemos: the **microphone** and **recording the computer's audio**. Accept both: they are only used to hear the meeting, Nemos doesn't film anything. If you said no, open **System Settings > Privacy & Security**, turn on Nemos under **Microphone** and in the system audio list of **Screen & System Audio Recording**, then start the recording again. From macOS 13 to 14.1, macOS asks for **screen recording** instead, only to hear the other participants. Before macOS 13, only the microphone is recorded.
 - **Linux**: Nemos uses the `pulseaudio-utils` package (installed with the Ubuntu/Debian package; otherwise `sudo apt install pulseaudio-utils`, or your distribution's equivalent). It also works with PipeWire, the sound system of recent distributions. Nemos records the microphone and sound output chosen in your system settings.
 
 **Shortcuts** need a real key: hold **Ctrl + Shift + Space** to dictate (press Space twice to keep dictating), hold **Ctrl + Space** to talk to Nemos. Change them in **Settings > Shortcuts**.
