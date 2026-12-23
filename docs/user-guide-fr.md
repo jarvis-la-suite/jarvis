@@ -23,19 +23,20 @@ Pour la voix, il utilise le moteur de dictée que tu as choisitre, Nemos te le d
 **Vérifier le téléchargement** : chaque release publie un fichier [`SHA256SUMS.txt`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/SHA256SUMS.txt) avec l'empreinte SHA-256 de chaque installateur. Compare-la à celle de ton fichier : Windows, `certutil -hashfile Nemos-Desktop-Setup.exe SHA256` ; Mac et Linux, `shasum -a 256 Nemos-Desktop-Setup.exe`. Si les deux diffèrent, le téléchargement est incomplet ou altéré : télécharge à nouveau.
 
 ## Première utilisation
-Lance **Nemos** : une fenêtre Nemos s'ouvre avec un petit guide en six étapes (cinq tant que ta version n'a pas de modèle live).
+Lance **Nemos** : une fenêtre Nemos s'ouvre avec un petit guide en sept étapes (six tant que ta version n'a pas de modèle live).
 1. **Bienvenue** : Nemos prend la langue de ton ordinateur ; change-la ici si besoin. Ses écrans, sa voix, ses réponses et tes notes suivent.
 2. **Conversation** : le modèle qui te répond et résume tes réunions. Sans modèle, Nemos affiche « Aucun modèle disponible » et la liste des fournisseurs : choisis-en un, colle sa clé (Google AI Studio est gratuit : https://aistudio.google.com/apikey), ou branche un abonnement Claude ou ChatGPT déjà connecté sur ton ordinateur.
 3. **Voix** : la liste **Pour t'écouter** (les modèles qui transcrivent ta voix et tes réunions) et **Pour te parler** (la voix de Nemos). Sous Windows et macOS, l'interrupteur **Dicter avec l'outil de Windows/macOS** fait passer la dictée, le Dialogue et l'Assistant par la reconnaissance vocale du système : gratuite et sans internet. Il est grisé si la langue n'est pas installée (un lien mène aux paramètres) et absent sous Linux.
 4. **Live** : le modèle qui écrit pendant qu'on parle, sans attendre la fin, pour tes réunions et l'Assistant.
-5. **Autorisations** : active le **Micro** ; parle, la barre bouge et Nemos affiche « Je t'entends bien ». En cas de refus, le guide dit où le réactiver. **Accès à l'ordinateur** est facultatif et désactivé au départ : active-le pour que Nemos ouvre tes applis et tes fichiers, cherche sur le web ou remplisse un champ, puis choisis ce qu'il peut faire sans te demander (« Demander à chaque fois » au départ).
-6. **Raccourcis** : les quatre raccourcis clavier, chacun avec ce qu'il fait, un exemple et un essai des touches. **Changer les touches** en choisit d'autres.
+5. **Agenda** : relie ton agenda (Google, Outlook, Yahoo, iCloud, Nextcloud ou un autre) pour voir tes rendez-vous à l'arrivée. **Continuer sans agenda** passe l'étape : tu pourras le relier depuis Réunions.
+6. **Autorisations** : active le **Micro** ; parle, la barre bouge et Nemos affiche « Je t'entends bien ». En cas de refus, le guide dit où le réactiver. **Accès à l'ordinateur** est facultatif et désactivé au départ : active-le pour que Nemos ouvre tes applis et tes fichiers, cherche sur le web ou remplisse un champ, puis choisis ce qu'il peut faire sans te demander (« Demander à chaque fois » au départ).
+7. **Raccourcis** : les quatre raccourcis clavier, chacun avec ce qu'il fait, un exemple et un essai des touches. **Changer les touches** en choisit d'autres.
 
 Dans chaque liste, Nemos essaie les modèles dans l'ordre : si le premier est en panne ou a atteint sa limite, il passe tout seul au suivant. **+ Ajouter un modèle supplémentaire** en ajoute un, **Installer un fournisseur supplémentaire** ouvre la liste des fournisseurs. **Plus tard** passe une étape sans modèle : tu la retrouves dans **Réglages > Choix des modèles**.
 
 Clique enfin sur **C'est parti !**. Tu peux revoir le guide depuis **Réglages > Général > Revoir le guide de démarrage**.
 
-Juste après, un **mini-tuto** de 3 fiches présente une seule fois les notes de réunion (transcription en direct, résumé et tâches), l'agenda et le mode focus, et le branchement de tes outils (Slack, Teams, e-mail, Notion…). **Suivant** ou les flèches droite et gauche du clavier font avancer, **Passer** ou Échap le ferment. Tu peux le revoir depuis **Réglages > Général > Revoir le mini-tuto**.
+Juste après, un **mini-tuto** en 6 étapes éclaire les vraies zones de la fenêtre (rendez-vous, Nouvelle note, barre de gauche, Dialogue, Focus, engrenage), avec une carte qui se place à côté. Clique sur la zone montrée ou sur **Suivant**. **Suivant** ou les flèches droite et gauche du clavier font avancer, **Passer** ou Échap le ferment. Tu peux le revoir depuis **Réglages > Général > Revoir le mini-tuto**.
 Si ton système demande l'accès au micro, accepte.
 
 ## Utilisation
@@ -48,9 +49,9 @@ Nemos démarre avec Windows et attend discrètement (icône près de l'horloge).
 | Parler à Nemos en mode mains libres | **Maintiens Ctrl et appuie deux fois sur Espace**, depuis n'importe quelle fenêtre, ou dis « Nemos » si tu l'as activé : Dialogue s'ouvre et Nemos écoute en continu. |
 | Arrêter le mode mains libres | **Ctrl + Espace** (un simple appui). |
 | Arrêter la dictée en mode mains libres | **Ctrl + Windows** (un simple appui). |
-| Repartir de zéro | Dites **« nouvelle session »** (ou bouton « + Nouvelle session »). |
+| Repartir de zéro | Dites **« nouvelle session »** (ou le **+** à côté d'un agent, dans la barre de gauche). |
 | Interrompre Nemos | Clique sur la sphère pendant qu'il parle (ou maintiens Ctrl + Espace pour lui répondre). |
-| Revoir une conversation | Bouton **☰** en haut à gauche : historique, avec « Reprendre » ou « Supprimer ». |
+| Revoir une conversation | Dans Dialogue, la **barre de gauche** garde tes sessions, rangées par agent : clique sur l'une d'elles. « Chercher dans le texte, trier par tag », en bas, ouvre l'historique complet. |
 | Corriger ta dernière question | Sous la question : **Modifier** la remet dans la barre de texte (l'ancienne est retirée à l'envoi), **Annuler l'échange** la retire avec sa réponse. Une action déjà faite n'est pas annulée, Nemos te le rappelle. |
 | Avoir une autre réponse | Sous la dernière réponse : **Refaire**, ou **Refaire avec…** pour choisir un autre modèle. |
 | Comprendre une mauvaise réponse | Sous la réponse, **Ce qui a été envoyé** : le modèle, ton profil, les souvenirs, les réunions et les résultats que l'IA avait sous les yeux, avec leur taille, et les jetons envoyés, relus du cache et reçus (si le service les compte). Gardé en mémoire seulement, pour les 30 dernières réponses, clés masquées. |
@@ -100,8 +101,24 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 
 **La sphère près du curseur** : pendant une dictée dans une autre appli (maintien de Ctrl + Windows ou dictée continue), une petite sphère suit le curseur de texte. Elle réagit à ta voix, tourne pendant la transcription, puis disparaît dès que le texte est écrit. Elle ne prend jamais le focus : tu continues à écrire dans ton appli. Si l'appli n'indique pas où est son curseur, la sphère se place près de la souris. Si la dictée échoue, elle affiche un court message : clique dessus pour ouvrir les réglages de l'IA. Pour la désactiver : clic droit sur l'icône Nemos près de l'horloge > « Sphère près du curseur pendant la dictée ».
 
-**Agenda** (il n'a plus de bouton : ses rendez-vous apparaissent dans l'app Réunion) :
-- Relie ton agenda Google une fois : réglages > « Agenda », colle l'**adresse secrète au format iCal** (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda »). Ce lien est privé : ne le partage pas.
+**La barre de gauche** (ouverte au départ ; la croix la ferme, le bouton en haut à gauche la rouvre) a deux onglets :
+- **Agents** : chaque agent dirige un projet, avec sa consigne, son dossier et ses sessions. Le **+** ouvre avec lui un dialogue, une réunion ou une session de code ; le crayon ouvre sa page. En bas, **Skills** et **Connecteurs** mènent aux réglages.
+- Les **sessions de l'app ouverte** (réunions, dialogues, code ou focus), rangées par agent, les dernières en premier.
+
+**Contexte d'une session de code** (bouton **Contexte** au-dessus du terminal) : un panneau à droite montre ce que suit l'outil de code de la session, et ce qu'il a produit.
+- **Instructions** : les fichiers `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`… lus par l'outil pour ce dossier. Clic pour le texte complet (les fichiers importés par `@` ne sont pas suivis).
+- **Mémoire** : ce que Claude Code a retenu du projet. Pas disponible pour les autres outils.
+- **Connecteurs** : les serveurs MCP inscrits dans les fichiers de configuration, avec leur nom et leur type seulement. Nemos ne sait pas s'ils sont connectés.
+- **Fichiers créés** : les fichiers apparus dans le dossier depuis le début de la session (dans un dépôt git, ceux qu'il ne suit pas encore ni n'ignore). Les images ont une vignette ; une page HTML a un aperçu sans script, et s'ouvre dans ton navigateur ; les programmes et scripts ne sont jamais lancés, seul leur dossier s'ouvre.
+
+Les instructions et les entrées de mémoire se modifient dans le panneau ; une entrée de mémoire peut aussi être supprimée, avec sa ligne dans `MEMORY.md`. Nemos garde la version d'avant dans `instructions-anciennes` (dossier de données, les 100 dernières) et n'écrit rien si le fichier a changé depuis que tu l'as ouvert. Un texte non enregistré est retrouvé en rouvrant l'élément, tant que Nemos n'est pas rechargé.
+
+La liste est relue à l'ouverture du panneau, à la fin d'un tour et par le bouton « Actualiser ».
+
+**Agenda** (ses rendez-vous apparaissent dans l'app Réunions) :
+- Relie un ou plusieurs agendas depuis **Mes agendas**, dans Réunions, ou **Réglages > Agenda**. Nemos les lit, il ne les modifie pas.
+  - **Google** et **Outlook** : colle le lien privé de ton agenda (Google Agenda > Paramètres > ton agenda > « Intégrer l'agenda » > adresse secrète au format iCal ; Outlook > calendriers partagés > « Publier un calendrier » > lien ICS). Ne partage pas ce lien.
+  - **Yahoo**, **iCloud**, **Nextcloud** et les autres serveurs CalDAV : ton identifiant et un **mot de passe d'application**, créé dans la page de sécurité de ton compte. Ce n'est pas le mot de passe de ton compte, et il reste sur ton ordinateur.
 - Quand un rendez-vous commence, une notification s'affiche près de l'horloge et un bandeau apparaît dans Nemos.
 - Tu peux demander à Nemos « qu'est-ce que j'ai demain ? » : il connaît tes rendez-vous des 7 prochains jours (ils sont envoyés à l'IA choisie avec tes questions).
 
@@ -126,8 +143,9 @@ Ces informations sont enregistrées sur ton PC (`%APPDATA%\Nemos`), mais elles s
 - **E-mail** (dans « Envoyer vers ») : ouvre une petite fenêtre déplaçable avec les destinataires (tape une adresse puis Entrée ou virgule), l'objet et le texte déjà rédigé à partir de tes notes améliorées. Tu peux le retoucher (gras, titres, listes, liens) et choisir d'envoyer les notes améliorées, tes notes ou les deux. Si tu fermes la fenêtre, le brouillon est gardé.
 - **Envoyer vers** : une entrée par connecteur branché, avec son nom : E-mail (fenêtre d'envoi aux participants ; si tu as plusieurs connecteurs E-mail, choisis l'expéditeur en haut), Notion (« Ranger la réunion » et, s'il a une base de tâches, « Créer les tâches »), Slack (les notes améliorées sont publiées dans le canal) et Webhook. Les outils (réglés plus bas dans la même page) n'y figurent pas. Rien ne part avant que tu cliques « Envoyer ».
 - **Tâches Notion** : Nemos relit la réunion et propose les actions à faire ; décoche ou corrige, puis « Créer les tâches ». Elles arrivent dans la base de tâches du connecteur Notion choisi, liées aux mêmes pages que la réunion quand ta base de tâches a un champ qui s'y prête (un enjeu, un projet…).
+- **Tâches dans un service MCP** : un serveur MCP connecté et activé qui déclare un outil créant une tâche ou une issue (Linear, GitHub, Asana…) apparaît aussi dans « Envoyer vers ». L'écran montre la destination, l'outil appelé et les tâches, et demande les champs que seul toi connais (équipe, dépôt…) ; le dernier choix est repris la fois suivante. Rien ne part sans un clic (un « oui » à la voix ne suffit pas). Les tâches sont créées une par une : celles déjà créées ne sont pas renvoyées, et une tâche restée sans réponse est à vérifier dans le service avant de la recocher. Avec un outil qui crée ou modifie (GitHub, Linear), Nemos ne demande que la création et n'envoie jamais d'identifiant : il ne peut pas modifier une issue existante. Un champ « facultatif » peut rester vide. Un outil qui attend une liste de tâches n'est pas proposé.
 - **Notion** : « Nouvelle page » crée la réunion dans ta base Réunions ; « Réunion déjà préparée » complète une réunion qui existe déjà (choisis-la dans la liste ou colle son lien Notion) : Nemos y ajoute le compte rendu à la fin et remplit les champs choisis. Les champs proposés viennent de ta base de réunions ; choisir un client réduit les listes suivantes (ses projets, ses enjeux…). À brancher d'abord dans les réglages.
-- En mode Dialogue, Nemos connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? », ou simplement « qu'est-ce qu'on a retenu pour le devis ? ». Il cherche dans les synthèses, les notes et les transcriptions entières, par mots et par date, et te dit de quelle réunion vient la réponse. S'il ne trouve pas, il regarde dans un service branché en MCP (Notion, Drive…).
+- En mode Dialogue, Nemos connaît tes notes : demande-lui « qu'est-ce qu'on a décidé à ma dernière réunion avec … ? », ou simplement « qu'est-ce qu'on a retenu pour le devis ? ». Il cherche dans les synthèses, les notes et les transcriptions entières, par mots et par date, et te dit de quelle réunion vient la réponse. S'il ne trouve pas, il regarde dans un service branché en MCP (Notion, Drive…). Toutes les réunions sont fouillées, même les plus anciennes. Quand la réponse vient de la transcription, elle porte un lien comme `[Point budget, 12:34]` (`1:02:03` au-delà d'une heure) : un clic ouvre la note à ce moment et surligne le passage, depuis Dialogue comme depuis l'Assistant. La synthèse et les notes n'ont pas d'heure, donc pas de lien.
 - Dans Réunion et dans Notes, le mode mains libres se coupe (sinon Nemos répondrait à la réunion ou à ta dictée). Maintenir Ctrl + Windows dans Notes ou dans Réunion, note ouverte, dicte dans la note (au curseur, ou à la fin si le curseur n'y est pas) ; Ctrl + Espace, lui, ouvre Dialogue pour parler à Nemos.
 
 **Appeler Nemos par son nom** : Réglages > Voix > coche « Appeler Nemos par son nom ». Fenêtre ouverte, dis « Nemos, … » suivi de ta question (ou « Nemos », puis ta question). Une petite pastille « Dis « Nemos » » montre qu'il écoute. Pause automatique pendant l'enregistrement d'une réunion.
@@ -153,7 +171,7 @@ Quand tu lui demandes, Nemos **propose** l'action dans la discussion avec ce qu'
 **Mode focus** (onglet **Focus**, le dernier des onglets en haut) : dis sur quoi tu veux travailler et combien de temps. Nemos découpe la tâche en 3 à 5 étapes. Les durées proposées (ajoute ou retire-en, ★ = celle par défaut) et la liste des sites qui distraient se règlent dans Réglages > Mode focus.
 - Une petite fenêtre liée à la petite sphère (elle la suit quand tu la déplaces, et tu peux la déplacer elle aussi) avec le chrono et l'étape en cours : ✓ pour la cocher, ■ deux fois pour terminer, › pour la réduire en pastille (le + la rouvre), survole le texte pour lire l'étape en entier, clic sur le texte pour ouvrir Nemos.
 - Si un site ou une appli qui distrait passe devant (YouTube, Instagram, X, TikTok… liste modifiable), un rappel s'affiche en grand avec ta tâche : « Retourner à ma tâche » réduit l'appli qui distrait (rien n'est fermé). Dans un navigateur, il ferme seulement le rappel : tu as 20 secondes pour changer d'onglet, et tes autres onglets restent accessibles. « J'en ai besoin 5 minutes » autorise ce site ou cette appli pendant 5 minutes. Un décrochage n'est compté qu'une fois tant que tu restes sur le même onglet.
-- À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Nemos fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. L'historique de tes sessions est en bas du panneau.
+- À la fin (temps écoulé, toutes les étapes cochées ou arrêt), Nemos fait un petit bilan : ce que tu as fini, combien de fois tu as décroché. Tes anciens focus sont dans la barre de gauche, quand l'app Focus est ouverte.
 
 **Réduction automatique** : quand une autre fenêtre passe par-dessus Nemos, il se réduit tout seul et la petite sphère prend le relais. S'il est en train d'écouter, de réfléchir ou de parler, il attend d'avoir fini (en mode mains libres, il reste donc ouvert : coupe le mode mains libres avec Ctrl + Windows).
 
@@ -191,7 +209,7 @@ Nemos peut **agir sur ton ordinateur**, mais seulement si tu l'actives : **Régl
 **Garde-fous** : seules tes applis et tes dossiers autorisés sont accessibles ; jamais de commande libre (invite de commandes, PowerShell), d'installation, de mot de passe ni de paiement ; Nemos refuse les fenêtres sensibles (gestionnaires de mots de passe, banques, contrôle de compte) et les adresses du réseau local. Le texte d'une page web est traité comme une simple donnée, jamais comme un ordre.
 **Arrêt d'urgence** : **Ctrl + Alt + Échap**, le bouton **Arrêter** du bandeau orange qui s'affiche pendant une action, ou « stop Nemos » à la voix.
 **Journal** : chaque action (proposée, confirmée, refusée, arrêtée) est notée dans `%APPDATA%\Nemos\actions.log` ; **Afficher le journal** dans les réglages.
-**Activité** : le bouton en bas de l'accueil montre ce que Nemos et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.
+**Activité** : **Réglages > Données et sauvegarde > Voir l'activité** montre ce que Nemos et les agents ont fait ces 90 derniers jours (ordinateur, fichiers, commandes, web, outils MCP, envois), qui l'a fait, sur quoi, et si tu l'avais validé. Le contenu des messages et les clés n'y sont jamais.
 Sur Mac et Linux, certaines de ces actions ont des limites : voir [macOS et Linux](#macos-et-linux).
 
 ## Plugins MCP
@@ -206,21 +224,30 @@ Tout se règle dans **Réglages > Connecteurs et outils > Serveurs MCP (plugins)
 **Garde-fous** : ce qu'un outil renvoie est traité comme une donnée non fiable, jamais comme un ordre ; toute action proposée juste après est marquée « contenu non fiable » et doit être reconfirmée, et ce que Nemos voudrait en retenir passe toujours par une carte à valider, qui cite la source. Un serveur lancé par une commande tourne sur ton ordinateur avec tes droits : n'ajoute que des serveurs de confiance. Il s'arrête après 10 minutes sans appel, et toujours avec Nemos.
 **Secrets** : les valeurs des variables d'environnement et des en-têtes vont dans `MES_CLES.txt` (lignes `CONNECTOR_<ID>_ENV_…` et `CONNECTOR_<ID>_HEADER_…`), jamais dans `mcp.json` ni dans le journal ; la page des réglages n'affiche que leur nom.
 
+## Nemos dans d'autres IA
+Claude, Cursor, VS Code ou une autre application compatible MCP peuvent lire et chercher tes réunions, **en lecture seule** : **Réglages > Services > Utiliser Nemos dans d'autres IA**.
+- **Le plus simple** (à préférer) : l'autre application lance elle-même Nemos (`--mcp`). Copie le bloc ou la commande affichés. Aucun accès réseau n'est ouvert, et ça marche même Nemos fermé.
+- **Par HTTP** (désactivé au départ), pour une application qui ne sait pas lancer un programme : coche **Autoriser les autres IA de cet ordinateur à lire tes réunions par HTTP**, puis copie la commande (Claude Code) ou la configuration (Cursor, VS Code). Nemos doit être ouvert. L'adresse ne répond que sur cet ordinateur.
+- La copie contient un **jeton** : traite-le comme un mot de passe, toute application qui l'a peut lire tes réunions. **Renouveler le jeton** coupe l'ancien ; décocher la case ferme l'accès.
+
+Chaque lecture apparaît dans la fenêtre **Activité**, sans son contenu.
+
 ## Mon ordinateur
 Le **panneau de droite** (bouton engrenage, en haut à droite) montre comment ton ordinateur tient le coup, ce qui compte surtout pour le mode local (whisper.cpp, Ollama) : mémoire (RAM), processeur, espace disque libre et batterie (sur un portable seulement).
 Quand le moteur local tourne, il affiche aussi ce qu'il consomme (mémoire et part du processeur) et le modèle choisi.
 Si le modèle demande plus de mémoire que ton ordinateur n'en a, ou s'il en reste peu en ce moment, une alerte propose de **Passer à un modèle plus léger** : elle t'amène au choix du modèle local dans **Réglages > Fournisseurs d'IA**.
 Les mesures se rafraîchissent toutes les 2 secondes, seulement tant que le panneau est ouvert, et n'ont pas besoin de droits administrateur. Le bouton **Paramètres** du panneau ouvre les réglages complets, et **Dictionnaire**, juste au-dessus, ouvre le dictionnaire.
 
-**Statistiques**, sous les jauges : quatre chiffres, gardés sur ton ordinateur seulement : mots dictés, mots par minute (vitesse de dictée), durée totale des réunions et échanges en Dialogue.
+**Raccourcis**, en haut du panneau, rappelle les touches pour dicter et pour parler à Nemos ; le crayon mène au réglage.
 
-Sous les statistiques, **Un problème, une envie ?** déplie un petit formulaire : choisis **Problème** ou **Envie**, écris ton message, et ajoute si tu veux ton nom et ton e-mail (seulement si tu souhaites une réponse). Le serveur de Nemos l'envoie par e-mail à l'auteur. Seul ce que tu tapes est envoyé, avec la version de Nemos et ton système (Windows, macOS ou Linux) : jamais tes clés, tes réglages, tes notes ni tes conversations. Les messages sont limités à 4000 caractères et à quelques envois par heure.
+**Nemos te plaît ?** : clique sur une des cinq têtes, écris ton message, et ajoute si tu veux ton e-mail (seulement si tu souhaites une réponse). Le serveur de Nemos l'envoie par e-mail à l'auteur. Seuls ton avis et la version de Nemos sont envoyés : jamais tes clés, tes réglages, tes notes ni tes conversations. Les messages sont limités à 4000 caractères et à quelques envois par heure.
 
 ## Mises à jour
 Quand une nouvelle version de Nemos sort, un petit bouton discret « Mises à jour » apparaît en haut à gauche, dans toutes les vues (Notes, Dialogue, Réunion) ; le bouton « Mettre à jour » s'affiche aussi dans **Réglages > Général > Mises à jour**. Un clic sur le petit bouton ouvre un panneau compact avec le numéro de version, « Voir les nouveautés » (ce qui a changé), « Mettre à jour » et « Ignorer cette version ».
 - **Windows** (application installée) : « Mettre à jour » télécharge le nouvel installeur, qui se lance sans poser de question (une petite fenêtre « Mise à jour de Nemos… » se ferme toute seule) ; Nemos redémarre tout seul et garde ta clé, tes réglages, tes notes et ton raccourci Bureau. Lancer l’installeur à la main sur un PC où Nemos est déjà installé fait pareil.
 - **Versions 1.48 et 1.49** : le bouton « Mettre à jour » ne peut plus installer (le dépôt a changé d'adresse) et ouvre la page de téléchargement. Télécharge [`Nemos-Desktop-Setup.exe`](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe) et lance-le une fois : à partir de la 1.50, le bouton fonctionne de nouveau.
-- **macOS et Linux** : « Ouvrir la page de téléchargement » et installe le nouveau `.dmg` ou `.deb` de la même façon (voir [macOS et Linux](#macos-et-linux)).
+- **macOS** : « Mettre à jour » télécharge la nouvelle image disque, vérifie sa signature, remplace l’application et relance Nemos. S’il ne peut pas se remplacer (lancé depuis l’image disque, dossier non modifiable, réunion en cours d’enregistrement…), il dit pourquoi et propose « Ouvrir la page de téléchargement ». macOS peut redemander l’accès au micro après une mise à jour.
+- **Linux** : « Ouvrir la page de téléchargement » et installe le nouveau `.deb` de la même façon (voir [macOS et Linux](#macos-et-linux)).
 
 La croix **×** (ou un clic ailleurs, ou Échap) ferme simplement le panneau ; « Ignorer cette version » masque le bouton jusqu'à la version suivante.
 Pour couper la vérification, ou vérifier tout de suite : **Réglages > Général > Mises à jour**. Nemos demande à GitHub la dernière version au démarrage, puis toutes les 12 heures au plus ; rien sur toi n'est envoyé. Sous le bouton « Vérifier maintenant », Nemos affiche la version installée et l'heure de la dernière vérification réussie ; si une vérification échoue, il dit pourquoi (pas de connexion, GitHub trop lent, erreur type HTTP 403…). Si l'API de GitHub est saturée, Nemos se rabat sur la page publique des versions.
@@ -323,7 +350,7 @@ Où elles partent dépend de ton choix dans **Réglages > Fournisseurs d'IA** (l
 | Assistant | Une capture de la fenêtre où tu es, avec ta question | L'IA choisie | Ne pas l'utiliser sur une fenêtre sensible |
 | Transcription des réunions | L'audio, par tranches d'une minute, effacé de ton ordinateur dès qu'il est transcrit | Selon ton choix : **Gemini (Google)** par défaut, **ton ordinateur** (rien ne sort), ou le service choisi (Scaleway, Mistral, OpenAI…). Le badge de chaque note dit où son audio a été transcrit | Le moteur de transcription |
 | Installation du moteur local | Rien sur toi : Nemos télécharge une fois le moteur de transcription et son modèle | GitHub (whisper.cpp) et Hugging Face (le modèle) | Ne pas choisir **Confidentiel, sur ton ordinateur** |
-| Agenda | Rien : Nemos lit ton agenda depuis ton ordinateur | Google Agenda, par ton adresse secrète iCal | Ne pas relier d'agenda |
+| Agenda | Rien : Nemos lit ton agenda depuis ton ordinateur | Ton service d'agenda, par ton lien secret ou ton mot de passe d'application | Ne pas relier d'agenda |
 | Partage d'une note, outils | Ce que tu as choisi d'envoyer, après ton clic sur « Envoyer » ou « Confirmer » | Le service branché : Notion, Slack, Teams, Discord, Google Chat, ton serveur d'e-mail, Brevo, tes webhooks | Rien ne part sans ton clic |
 | Plugins MCP | Les paramètres de l'outil, après ton clic sur « Confirmer », ou aussitôt pour un outil en lecture seule ; son résultat part ensuite à l'IA choisie | Le serveur MCP : un programme sur ton ordinateur, ou l'adresse web que tu as indiquée | Décoche « Lecture seule : sans me demander » pour que rien ne parte sans ton clic ; désactive ou débranche le serveur |
 | Mises à jour | Une demande anonyme (ni clé, ni notes, ni identifiant) | GitHub | La couper dans Réglages > Général > Mises à jour |
