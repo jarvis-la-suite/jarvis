@@ -113,17 +113,23 @@ jobs:
         run: |
           set -euo pipefail
           # the only build of the release: release.yml publishes the installers built and tested here (#487, #620)
+          newest() { gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty'; }
+          # a new attempt has the same commit: the failed run of the last one must not be taken for its own
+          before=$(newest)
           gh workflow run ci.yml --ref dev -f macos=true
           for _ in {1..30}; do
-            run_id=$(gh run list --workflow ci.yml --branch dev --event workflow_dispatch --commit "$DEV_SHA" --limit 5 --json databaseId --jq '.[0].databaseId // empty')
-            [[ -n "$run_id" ]] && break
+            run_id=$(newest)
+            [[ -n "$run_id" && "$run_id" != "$before" ]] && break
+            run_id=
             sleep 3
           done
           [[ -n "${run_id:-}" ]] || { echo "Could not find CI run for dev at $DEV_SHA"; exit 1; }
           gh run watch "$run_id" >/dev/null || true
           node .github/scripts/ci-verdict.js "$run_id"
 
-      - name: Open and merge dev to main
+      # A branch stopped at the tested commit (#760): what is merged into dev meanwhile waits for the next release.
+      # The CI above runs on dev all the same: a new branch cannot read dev's compilation caches.
+      - name: Open and merge the tested commit to main
         id: main_pr
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,7 +140,7 @@ jobs:
         run: |
           set -euo pipefail
           # dev's own history only: merge commits ("Merge pull request #n from ...") and squash commits ("Title (#n)")
-          prs=$(git log --first-parent --format='%s' "$LATEST..origin/dev" \
+          prs=$(git log --first-parent --format='%s' "$LATEST..$DEV_SHA" \
             | sed -En -e 's/^Merge pull request #([0-9]+) .*/\1/p' -e 's/.*\(#([0-9]+)\)$/\1/p' | sort -nu)
           if [[ -n "$prs" ]]; then included=$(printf '#%s, ' $prs); included=${included%, }; else included='No merged pull requests detected'; fi
           # GitHub closes an issue only when the PR that says "Closes #n" lands on main; feature PRs land on dev,
@@ -149,13 +155,19 @@ jobs:
             [[ -z "$closes" ]] || printf '\n'
             printf 'This workflow will merge the PR, tag its merge commit, and publish the installers.\n'
           } > "$RUNNER_TEMP/release-body.md"
-          pr=$(gh pr create --base main --head dev \
+          branch="release/$VERSION"
+          # force: an earlier attempt may have left the branch on another commit
+          git push --force origin "$DEV_SHA:refs/heads/$branch"
+          old=$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+          [[ -z "$old" ]] || gh pr close "$old"
+          pr=$(gh pr create --base main --head "$branch" \
             --title "Release $VERSION : dev to main" \
             --body-file "$RUNNER_TEMP/release-body.md")
           number=${pr##*/}
           head_sha=$(gh pr view "$number" --json headRefOid --jq .headRefOid)
-          [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'dev changed after CI passed'; exit 1; }
+          [[ "$head_sha" == "$DEV_SHA" ]] || { echo 'The release branch is not on the tested commit'; exit 1; }
           gh pr merge "$number" --merge
+          git push origin --delete "$branch" || echo "::warning::Delete the branch $branch by hand"
           echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "closes=$(echo $closes)" >> "$GITHUB_OUTPUT"
 
