@@ -501,6 +501,18 @@ fn pieces(line: &str) -> Vec<Vec<u16>> {
 
 // ---- the clipboard ----
 
+/// A message on its own, before any window of Nemos exists. Waits for the user to close it.
+pub fn alert(title: &str, text: &str) {
+    let _ = Command::new("osascript")
+        .args(["-e", "on run argv"])
+        .args([
+            "-e",
+            "display alert (item 1 of argv) message (item 2 of argv)",
+        ])
+        .args(["-e", "end run", title, text])
+        .status();
+}
+
 pub fn clipboard(_app: &AppHandle) -> String {
     let out = Command::new("/usr/bin/pbpaste")
         .env("LC_CTYPE", "UTF-8")
@@ -780,6 +792,30 @@ pub fn click(el: &El) -> Option<Result<(), String>> {
         .into_iter()
         .find(|n| settable(el, n))?;
     Some(done(set(el, n, CFBoolean::true_value().as_CFTypeRef())))
+}
+
+/// The text selected in a field, or in the web page (Chrome and Safari only give it by its markers).
+pub fn selection(el: &El) -> Option<String> {
+    let own = text_of(el, "AXSelectedText");
+    if !own.trim().is_empty() {
+        return Some(own);
+    }
+    let range = get(el, "AXSelectedTextMarkerRange")?;
+    let mut out: CFTypeRef = null_mut::<c_void>();
+    let name = CFString::from_static_string("AXStringForTextMarkerRange");
+    let e = unsafe {
+        AXUIElementCopyParameterizedAttributeValue(
+            el.as_CFTypeRef(),
+            name.as_concrete_TypeRef(),
+            range.as_CFTypeRef(),
+            &mut out,
+        )
+    };
+    if e != 0 || out.is_null() {
+        return None;
+    }
+    let v: CFType = unsafe { TCFType::wrap_under_create_rule(out) };
+    v.downcast::<CFString>().map(|s| s.to_string())
 }
 
 /// The system knows no text cursor: it comes from the app's controls.
