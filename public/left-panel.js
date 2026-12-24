@@ -27,7 +27,7 @@
       tab: "view-notes", label: "Réunions", add: "Nouvelle réunion", none: "Aucune réunion pour cet agent.",
       read: async () => ((await list("/api/meetings")) || []).map((m) => {
         const length = Date.parse(m.endedAt) - Date.parse(m.startedAt), live = window.recordingId && window.recordingId() === m.id;
-        return { id: m.id, title: m.title || T("Sans titre"), agent: m.agentId, at: Date.parse(m.eventStart || m.createdAt), live, meta: live ? T("Enregistrement") : length > 0 ? minutes(length / 60000) : "" };
+        return { id: m.id, title: m.title || T("Sans titre"), agent: m.agentId, at: Date.parse(m.eventStart || m.createdAt), live, meta: live ? T("Enregistrement") : length > 0 ? minutes(length / 60000) : "", preview: m.preview, badge: window.aiBadge && window.aiBadge(m) };
       }),
       current: () => window.openNoteId && window.openNoteId(),
       open: (id) => { window.showView("notes"); window.openNoteById(id); },
@@ -125,12 +125,10 @@
     add.addEventListener("click", () => { closeIfOver(); window.openAgentExamples(); });
     body.append(add);
     const foot = el("div", "lp-foot");
-    for (const [sec, label, paths] of [["skills", "Skills", '<path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.6l-5.500 3.1 1.300-6.100L3.200 9.400l6.200-.7z"/>'], ["connecteurs", "Connecteurs", '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>']]) {
-      const b = el("button", "side-settings"); b.type = "button";
-      b.append(icon(paths, 17), el("span", "", label));
-      b.addEventListener("click", () => window.openSetup("", sec));
-      foot.append(b);
-    }
+    const b = el("button", "side-settings"); b.type = "button";
+    b.append(icon('<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>', 17), el("span", "", "Connecteurs"));
+    b.addEventListener("click", () => window.openSetup("", "connecteurs"));
+    foot.append(b);
     body.append(foot);
   }
 
@@ -141,6 +139,9 @@
     const who = el("span", "lp-who"), sub = own("span", "lp-sub", [day(s.at), s.meta].filter(Boolean).join(", "));
     if (s.live) sub.classList.add("lp-live");
     who.append(own("span", "lp-title", s.title), sub);
+    // a meeting: the start of its note, and which AI transcribed it
+    if (s.preview) who.append(own("span", "lp-sub", s.preview));
+    if (s.badge) who.append(s.badge);
     b.append(appIcon(app, 16), who);
     if (s.state && s.state !== "idle" && s.state !== "done") b.append(el("span", "code-dot " + s.state));
     b.title = s.title;

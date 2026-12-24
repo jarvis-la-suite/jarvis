@@ -1,3 +1,5 @@
+mod artefacts_api;
+mod documents_api;
 mod screen;
 
 use std::path::{Path, PathBuf};
@@ -15,15 +17,19 @@ use nemos_core::attachments;
 use nemos_core::backup::{Backup, Places};
 use nemos_core::casquettes;
 use nemos_core::chain;
+use nemos_core::code_chat;
 use nemos_core::code_sessions;
 use nemos_core::code_side;
 use nemos_core::code_terminal;
+use nemos_core::code_timeline;
 use nemos_core::connectors;
 use nemos_core::dialogue;
 use nemos_core::dictionary::Dictionary;
+use nemos_core::documents;
 use nemos_core::feedback;
 use nemos_core::focus;
 use nemos_core::github;
+use nemos_core::harness_import;
 use nemos_core::history_search;
 use nemos_core::js::string;
 use nemos_core::keys::{read_keys, save_key};
@@ -50,6 +56,7 @@ use nemos_core::providers;
 use nemos_core::sessions;
 use nemos_core::settings::{read_raw_settings, read_settings, save_settings};
 use nemos_core::shortcuts;
+use nemos_core::skills_catalog;
 use nemos_core::skills_store;
 use nemos_core::stats::Stats;
 use nemos_core::status::status;
@@ -889,6 +896,15 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_response(&json!({ "models": list }));
     }
 
+    // A request rewritten more clearly, before it is sent.
+    if method == Method::POST && path == "/api/prompt/improve" {
+        let Ok(b) = read_body(body, MAX_BODY).await else {
+            return internal_error();
+        };
+        let text = string(b.get("text"));
+        return json_response(&dialogue::improve_request(&paths.data_dir, &text).await);
+    }
+
     // Dialogue with the AI: POST /api/chat with a history (the page sends the messages so far).
     if method == Method::POST && path == "/api/chat" {
         let Ok(b) = read_body(body, MAX_BODY).await else {
@@ -906,6 +922,12 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         if let Some(e) = att.get("error").and_then(Value::as_str) {
             return json_response(&json!({ "error": e }));
         }
+        let plan = b.get("plan") == Some(&Value::Bool(true));
+        documents::keep_imports(
+            &paths.data_dir,
+            &string(b.get("sessionId")),
+            b.get("attachments").unwrap_or(&Value::Null),
+        );
         let last_user = history
             .iter()
             .rev()
@@ -923,7 +945,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             by_name: b.get("byName") == Some(&Value::Bool(true)),
             confirm_reads: any,
             learn_from: if any { "pièces jointes" } else { "" }.to_owned(),
-            quick: !any && pinned.is_none(),
+            quick: !any && !plan && pinned.is_none(),
+            plan,
             extra: string(att.get("extra")),
             images: att.get("need").cloned().unwrap_or(Value::Bool(false)),
             casquette: b
@@ -1157,6 +1180,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "\n\nAucune fenêtre n'est capturée pour l'instant : réponds avec ce que l'utilisateur écrit, et rappelle-lui qu'un Ctrl + clic sur la petite sphère te montre sa fenêtre.".to_owned(),
                 ),
             };
+            // asked aloud to the small sphere (voice.js)
+            let voice = b.get("voice") == Some(&Value::Bool(true));
+            let (overlay, extra) = if voice {
+                window_context::spoken(overlay, extra, ctx.is_some())
+            } else {
+                (overlay, extra)
+            };
             let user_text = string(history.last().and_then(|m| m.get("text")));
             let pc = local_tools::read(&paths.data_dir);
             let turn = dialogue::Turn {
@@ -1179,7 +1209,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 quick: true,
                 // "tout automatique" with computer control on: an objective becomes a mission (#529)
                 mission: pc.get("enabled") == Some(&Value::Bool(true))
-                    && pc.get("approval") == Some(&json!("auto")),
+                    && matches!(
+                        pc.get("approval").and_then(Value::as_str),
+                        Some("auto" | "full")
+                    ),
                 source: ctx.as_ref().map_or(String::new(), |c| {
                     let title = string(c.get("title"));
                     let shown = if title.is_empty() {
@@ -1215,6 +1248,17 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                     "errorCode": r.get("errorCode").cloned().unwrap_or(Value::Null),
                 }));
             }
+            let mut other_actions = r
+                .get("actions")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty());
+            // timers and the like live in the main page, which goes on running while hidden
+            if voice && other_actions {
+                turns::broadcast_value(
+                    &json!({ "action": "nemos-actions", "actions": r["actions"] }),
+                );
+                other_actions = false;
+            }
             let out = window_context::parse_draft(&string(r.get("text")));
             let agent = r.get("agent").cloned().unwrap_or(Value::Null);
             let shown = [string(out.get("text")), string(out.get("draft"))]
@@ -1247,7 +1291,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 "memorized": r.get("memorized"),
                 "forgotten": r.get("forgotten"),
                 "memoryRefused": r.get("memoryRefused"),
-                "otherActions": r.get("actions").and_then(Value::as_array).map(|a| !a.is_empty()).unwrap_or(false),
+                "otherActions": other_actions,
                 "mood": r.get("mood").cloned().unwrap_or(Value::Null),
             }));
         }
@@ -1603,6 +1647,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let turn = dialogue::Turn {
             app: "dialogue".to_owned(),
             agent_id: string(b.get("agentId")),
+            plan: b.get("plan") == Some(&Value::Bool(true)),
             extra,
             images: json!(true),
             user_text,
@@ -2282,6 +2327,58 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             return json_response(
                 &github::state(std::path::Path::new(&folder), kind, &title, refresh).await,
             );
+        }
+        // the conversation view of a session, and the timeline of its repository's issues
+        if path.starts_with("/api/code/chat") || path == "/api/code/timeline" {
+            let b = if method == Method::GET {
+                json!({})
+            } else {
+                read_body(body, MAX_BODY)
+                    .await
+                    .unwrap_or_else(|_| json!({}))
+            };
+            let id = if method == Method::GET {
+                query_param(&query, "session")
+            } else {
+                string(b.get("id"))
+            };
+            let Some(s) = session_of(&id) else {
+                return json_status(
+                    StatusCode::BAD_REQUEST,
+                    &json!({ "error": "Session introuvable." }),
+                );
+            };
+            let folder = PathBuf::from(string(s.get("path")));
+            let ctx = code_chat::Ctx {
+                id: id.clone(),
+                sid: string(s.get("sid")),
+                driver: harness_for(&s).and_then(|h| code_sessions::driver_of(&h)),
+                folder: folder.clone(),
+                env: code_env.clone(),
+            };
+            let done = |r: Result<(), &str>| match r {
+                Ok(()) => json_response(&json!({ "ok": true })),
+                Err(e) => json_status(StatusCode::BAD_REQUEST, &json!({ "error": e })),
+            };
+            return match (method.as_str(), path.as_str()) {
+                ("GET", "/api/code/chat") => {
+                    json_response(&code_chat::read(&ctx, &query_param(&query, "version")))
+                }
+                ("GET", "/api/code/chat/commands") => {
+                    json_response(&json!({ "commands": code_chat::commands(&ctx) }))
+                }
+                ("POST", "/api/code/chat/send") => {
+                    done(code_chat::send(&ctx, &string(b.get("text"))).await)
+                }
+                ("GET", "/api/code/timeline") => {
+                    let refresh = query.split('&').any(|p| p.starts_with("refresh"));
+                    json_response(&code_timeline::state(&paths.data_dir, &folder, refresh).await)
+                }
+                ("PUT", "/api/code/timeline") => {
+                    done(code_timeline::save(&paths.data_dir, &folder, &b).await)
+                }
+                _ => json_status(StatusCode::NOT_FOUND, &json!({ "error": "Refusé." })),
+            };
         }
         // the right bar of a session (#567): everything goes by the session and an item id, never a path
         if path == "/api/code/side" || path.starts_with("/api/code/side/") {
@@ -3184,6 +3281,44 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
+    // import from other assistants, and the skills found on GitHub
+    if path == "/api/harness-import" || path.starts_with("/api/inspiration") {
+        if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
+            return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
+        }
+        let b = if method == Method::POST {
+            read_body(body, MAX_BODY)
+                .await
+                .unwrap_or_else(|_| json!({}))
+        } else {
+            json!({})
+        };
+        let id = b.get("id").and_then(Value::as_str).unwrap_or("");
+        let r = match (&method, path.as_str()) {
+            (&Method::GET, "/api/harness-import") => {
+                harness_import::view(&paths.data_dir, &harness_import::Roots::system())
+            }
+            (&Method::POST, "/api/harness-import") => harness_import::import(
+                &paths.data_dir,
+                &harness_import::Roots::system(),
+                b.get("ids").unwrap_or(&Value::Null),
+            ),
+            (&Method::GET, "/api/inspiration") => skills_catalog::list(&paths.data_dir).await,
+            (&Method::POST, "/api/inspiration/preview") => {
+                skills_catalog::preview(&paths.data_dir, id).await
+            }
+            (&Method::POST, "/api/inspiration/install") => {
+                let sha = b.get("sha").and_then(Value::as_str).unwrap_or("");
+                skills_catalog::install(&paths.data_dir, id, sha).await
+            }
+            _ => return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." })),
+        };
+        return match r.get("error") {
+            Some(_) => json_status(StatusCode::BAD_REQUEST, &r),
+            None => json_response(&r),
+        };
+    }
+
     if path.starts_with("/api/casquettes") {
         if headers.get("x-nemos").and_then(|v| v.to_str().ok()) != Some("1") {
             return json_status(StatusCode::FORBIDDEN, &json!({ "error": "Refusé." }));
@@ -4371,6 +4506,8 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             Some("focus-snooze") => "focus-snooze",
             Some("call-close") => "call-close",
             Some("call-notes") => "call-notes",
+            Some("voice") => "voice",
+            Some("look") => "voice-look",
             _ => {
                 return json_status(
                     StatusCode::BAD_REQUEST,
@@ -4378,7 +4515,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 )
             }
         };
-        nemos_core::recorder::send_recorder(&json!({ "cmd": action }));
+        // w and h: the size the sphere's window takes while it listens
+        nemos_core::recorder::send_recorder(
+            &json!({ "cmd": action, "w": b.get("w"), "h": b.get("h") }),
+        );
         return json_response(&json!({ "ok": true }));
     }
     // Keyboard shortcuts (shortcuts.rs).
@@ -4919,6 +5059,23 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         return json_status(StatusCode::NOT_FOUND, &json!({ "error": "Introuvable." }));
     }
 
+    if path == "/api/charte" || path == "/api/artefacts" || path.starts_with("/api/artefacts/") {
+        return artefacts_api::route(&paths.data_dir, port, &method, &path, &headers, body).await;
+    }
+
+    if path.starts_with("/api/docs/") {
+        return documents_api::route(
+            &paths.data_dir,
+            port,
+            &method,
+            &path,
+            &query,
+            &headers,
+            body,
+        )
+        .await;
+    }
+
     // Dialogue history (sessions).
     if method == Method::GET && path == "/api/sessions" {
         return json_response(&sessions::list_sessions(&paths.data_dir));
@@ -4984,6 +5141,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         }
         if method == Method::DELETE {
             sessions::delete_session(&paths.data_dir, &id);
+            // "Refaire" empties a conversation that goes on: its documents stay
+            if query_param(&query, "keepDocs") != "1" {
+                documents::delete_all(&paths.data_dir, &id);
+            }
             return json_response(&json!({ "ok": true }));
         }
         return empty(StatusCode::METHOD_NOT_ALLOWED);

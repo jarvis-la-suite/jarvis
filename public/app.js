@@ -200,7 +200,7 @@ const nodeOf = new WeakMap(), sentOf = new WeakMap();   // message -> its bubble
 function addMsg(role, text, container = logEl, via, agent, m = null) {
   const div = document.createElement("div");
   div.className = "msg " + role;
-  div.textContent = text;
+  if (role === "assistant" || role === "user") { div.classList.add("md"); div.innerHTML = answerHtml(text); } else div.textContent = text;
   const cites = m && m.cites;
   if (role === "assistant") window.Cites.link(div, cites, (id, t) => window.openCite(id, t));
   if (role === "assistant" && window.Identity) {
@@ -274,7 +274,7 @@ function dropExchange(q) {
   session.messages.splice(i);
   if (!session.messages.length) setTitle("");
   // an empty list is never written over a session: the file goes instead
-  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id), { method: "DELETE" }).catch(() => {}); }
+  if (session.messages.length) persist(); else { clearTimeout(saveTimer); fetch("/api/sessions/" + encodeURIComponent(session.id) + "?keepDocs=1", { method: "DELETE" }).catch(() => {}); }
   stopEdit();
   return did;
 }
@@ -344,6 +344,7 @@ function renderSession() {
   markLast();
   const first = session.messages.find((m) => m.role === "user");
   setTitle(first ? first.text : "");
+  document.dispatchEvent(new CustomEvent("nemos:session", { detail: session.id }));   // docs-panel.js, plan-panel.js
 }
 // The identities arrive after the first paint: draw the bubbles again once, with the right avatars.
 if (window.Identity) {
@@ -535,36 +536,12 @@ async function say(text, record = true, via, agent, extra) {
   const msg = record ? session.messages[session.messages.length - 1] : null;
   if (speakOn) setMode("speaking", "Nemos parle… (clique sur la sphère pour l'interrompre)");
   speakingMsg = msg;
-  try { await speak(window.Cites.unspoken(text, extra && extra.cites), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
+  try { await speak(mdSpoken(window.Cites.unspoken(text, extra && extra.cites)), false, window.Identity ? window.Identity.voiceFor(agent || "dialogue") : ""); } finally { if (speakingMsg === msg) speakingMsg = null; }
 }
 // What the model sees of the history: a message cut off by the user says so.
 const historyForModel = () => session.messages.map(({ role, text, interrupted }) => ({ role, text: interrupted && role === "assistant" ? text + " [réponse orale interrompue par l'utilisateur avant la fin]" : text }));
 
-// Hands-free: saying only "stop" (or an equivalent, whole utterance) closes the listening without sending anything.
-// Exact match on purpose: "stop the container" must go through as a normal request.
-const STOP_PHRASES = {
-  fr: ["stop", "stoppe", "arrete", "arrete toi", "c est tout", "ca suffit", "ca suffit merci"],
-  en: ["stop", "stop listening", "that s all", "that is all", "enough", "that will be all"],
-  es: ["para", "basta", "detente", "eso es todo", "ya esta"],
-  de: ["stopp", "stop", "halt", "das ist alles", "das war s", "das wars", "genug", "es reicht"],
-  it: ["stop", "basta", "fermati", "e tutto", "ferma", "puo bastare"],
-  pt: ["pare", "para", "chega", "e tudo", "isso e tudo", "ja chega"],
-  ru: ["стоп", "хватит", "это все", "достаточно", "все"],
-  zh: ["停", "停止", "够了", "就这样", "就这些", "好了"],
-  ja: ["ストップ", "止まって", "以上", "もういい", "終わり", "やめて"],
-  hi: ["रुको", "बस", "स्टॉप", "बंद करो", "बस इतना ही"],
-  bn: ["থামো", "থামুন", "স্টপ", "যথেষ্ট", "এটুকুই"],
-  ar: ["توقف", "قف", "كفى", "ستوب", "هذا كل شيء"],
-};
-// Unicode-aware (normalize() above keeps a-z only): lower case, no Latin accents, no punctuation.
-function stopNorm(t) {
-  return String(t || "").toLowerCase().replace(/ё/g, "е").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").trim();
-}
-function isStopPhrase(text) {
-  const n = stopNorm(text);
-  return !!n && (n === "stop" || (STOP_PHRASES[LANG] || []).some((p) => stopNorm(p) === n));
-}
-
+const isStopPhrase = (text) => window.VoiceWords.isStop(text);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function stopRecognition() {
@@ -1102,13 +1079,15 @@ function listenHandsFree() {
 
 const WAKE_RE = /\b(?:hey |ok |dis )?(?:nemos+e?|nemo|nemoz|nimos)\b(.*)$/;
 function wakeOn() { return !!SR && localStorage.getItem("nemos.wake") === "1"; }
+// the small sphere is talking with the user (voice.js): this page leaves the microphone to it
+let sphereTalks = false;
 function setWakeBadge(on) {
   const b = $("wake-badge");
   if (b) b.hidden = !on;
 }
 function startWake() {
   if (window.isMeetingRecording && window.isMeetingRecording()) { if (rec && rec._wake) stopRecognition(); setWakeBadge(false); return; }
-  if (!wakeOn() || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
+  if (!wakeOn() || sphereTalks || listenMode || busy || rec || isSpeaking()) { if (!rec || !rec._wake) setWakeBadge(false); return; }
   const r = new SR();
   r._wake = true;
   r.lang = SPEECH_LOCALE;
@@ -1292,7 +1271,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
   let turn = null;
   try {
     if (window.actionsVoiceStop && window.actionsVoiceStop(text)) { addMsg("user", text); return; }   // "stop Nemos" (actions.js)
-    if (window.pendingToolConfirm && /^(oui|ok|okay|confirme|je confirme|vas y|go|d accord|valide|envoie|c est bon)( (oui|vas y|merci|nemos?|confirme))*$/.test(normalize(text))
+    if (window.pendingToolConfirm && window.VoiceWords.isYes(text)
       || (window.pendingToolConfirm && window.pendingToolConfirm.handover && /^(c est (fait|fini|bon)|j ai fini|continue|reprends)( (continue|tu peux continuer|nemos?|merci))*$/.test(normalize(text)))) {
       addMsg("user", text);
       await window.pendingToolConfirm(text);
@@ -1310,16 +1289,19 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
     setMode("thinking", withScreen ? "Je regarde ton écran…" : atts.length ? "Je regarde ce que tu as joint…" : "Je réfléchis…");
 
     let reply;
-    turn = window.TurnUI.listen((step) => { if (busy && thinking) setMode("thinking", step); });   // each step as it starts (#520)
+    // a long task goes on as long as its steps arrive (a command alone may take 15 minutes)
+    let timer = 0;
+    const patience = (ms) => { clearTimeout(timer); timer = setTimeout(() => thinking && thinking.abort(), ms); };
+    turn = window.TurnUI.listen((step) => { if (busy && thinking) { setMode("thinking", step); patience(16 * 60000); } });   // each step as it starts (#520)
     thinking = new AbortController();
-    const timer = setTimeout(() => thinking && thinking.abort(), 90000);
+    patience(90000);
     try {
       const res = await fetch(withScreen ? "/api/screen" : "/api/chat", {
         signal: thinking.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // agentId: the agent chosen in the Dialogue (agent-picker.js, #311)
-        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
+        body: JSON.stringify({ history: historyForModel(), sessionId: session.id, fromShortcut: withScreen && fromShortcut, attachments: atts, agentId: byName || (agentPicker ? agentPicker.value : ""), byName: !!byName, turn: turn.id, ...(window.PlanPanel ? window.PlanPanel.body() : {}), ...(model ? { model: { provider: model.provider, model: model.model } } : {}) }),
       });
       reply = await res.json();
     } catch (_) {
@@ -1366,6 +1348,7 @@ async function handleUserText(text, { screen = false, fromShortcut = false, agen
         || [reply.actions, reply.memorized, reply.forgotten, reply.learned].some((l) => (l || []).length);
       if (reply.mood) sphere.setMood(reply.mood);   // the sphere's mood (#523), chosen by the AI in its answer
       const spoken = say(reply.text, true, typeof reply.via === "string" ? reply.via : "", reply.agent && reply.agent.id, { did, sent: reply.sent, cites: reply.cites });
+      document.dispatchEvent(new CustomEvent("nemos:reply", { detail: reply }));
       // clarifying question (#302): the answer clicked or typed is the next message, sent once Nemos is free
       if (reply.ask && window.AskCard) {
         const sendAnswer = (t, n = 0) => (busy && n < 300 ? setTimeout(() => sendAnswer(t, n + 1), 200) : handleUserText(t));
@@ -1524,6 +1507,19 @@ function connectHotkeys() {
         if (window.showView) window.showView("dialog");
         if (listenMode !== "handsfree") toggleHandsFree();
         break;
+      case "voice-start":
+        if (listenMode === "handsfree") toggleHandsFree();
+        sphereTalks = true;
+        stopSpeaking();
+        stopRecognition();
+        break;
+      case "voice-end":
+        sphereTalks = false;
+        setTimeout(startWake, 400);
+        break;
+      case "nemos-actions":   // timers asked aloud to the sphere
+        for (const a of msg.actions || []) if (window.handleNemosAction) window.handleNemosAction(a);
+        break;
       case "handsfree-toggle":
         toggleHandsFree();
         break;
@@ -1649,7 +1645,7 @@ async function openDialog(id) {
 }
 function startDialog(agent) {
   if (busy) return;
-  if (agentPicker && agent) { agentPicker.set(agent); localStorage.setItem("nemos.agent.dialogue", agent); }
+  if (agent) chooseAgent(agent);
   busy = true;
   newSession({ announce: false }).finally(() => {
     busy = false;
@@ -1658,7 +1654,14 @@ function startDialog(agent) {
     if (window.LeftPanel) window.LeftPanel.refresh();
   });
 }
-window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer() };
+// choose() says whether the picker changed
+function chooseAgent(id) {
+  if (!agentPicker || agentPicker.value === id) return false;
+  agentPicker.set(id);
+  localStorage.setItem("nemos.agent.dialogue", id);
+  return true;
+}
+window.DialogView = { current: () => session.id, open: openDialog, start: startDialog, leave: leaveDialog, history: () => openDrawer(), agent: () => (agentPicker ? agentPicker.value : ""), choose: chooseAgent };
 
 const drawer = $("drawer"), scrim = $("scrim");
 let viewing = null;
@@ -1943,7 +1946,7 @@ $("detail-resume").addEventListener("click", () => {
   closeDrawer();
 });
 $("detail-delete").addEventListener("click", async () => {
-  if (!viewing || !confirm("Supprimer définitivement cette session ?")) return;
+  if (!viewing || !confirm(tr("Supprimer définitivement cette session, avec ses documents et ses fichiers joints ?"))) return;
   await fetch("/api/sessions/" + encodeURIComponent(viewing.id), { method: "DELETE" }).catch(() => {});
   if (window.LeftPanel) window.LeftPanel.refresh();
   if (viewing.id === session.id) {
@@ -2035,6 +2038,8 @@ $("side-machine-switch-model").addEventListener("click", () => {
   aiProviders.pickLocalModel(machineLighter);
 });
 function showSetupSection(name) {
+  // the former "Mode focus" section is now the Focus app's settings
+  if (name === "focus") { window.AppSettings.pick("focus"); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
   if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
@@ -2043,6 +2048,7 @@ function showSetupSection(name) {
   document.querySelector(".set-body").scrollTop = 0;
   if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
+  if (name === "apps" && window.AppSettings) window.AppSettings.show();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");

@@ -19,6 +19,7 @@
   function say(role, text) {
     const d = el("div", "msg " + role, text);
     if (role === "assistant") d.dataset.noi18n = "";
+    if (role === "assistant" || role === "user") { d.classList.add("md"); d.innerHTML = answerHtml(text); }
     log.append(d);
     scroll(role === "user");
     return d;
@@ -201,7 +202,7 @@
     const turn = window.TurnUI.listen((step) => { wait.textContent = T(step); });   // each step as it starts (#520)
     let r;
     // a mission (#529) may take up to 2 minutes of actions plus the model's answers: wait longer than the Dialogue
-    const stop = AbortSignal.timeout(240000);
+    const stop = AbortSignal.timeout(20 * 60000);
     try { r = await (await fetch("/api/assistant/chat", { method: "POST", headers: H, signal: stop, body: JSON.stringify({ history, session, turn: turn.id, agentId: agentPicker ? agentPicker.value : "" }) })).json(); }
     catch (_) { r = { error: stop.aborted ? window.TurnUI.noAnswer(turn) : "Nemos ne répond pas : relance-le depuis le menu Démarrer." }; }
     turn.close();
@@ -224,7 +225,7 @@
     if (bubble) window.Cites.link(bubble, r.cites, openCite);
     if (bubble && r.sent) { const acts = el("div", "msg-acts"); acts.append(window.TurnUI.sentLink(r.sent)); bubble.append(acts); }
     if (r.draft) draftBox(window.Cites.unspoken(r.draft, r.cites));
-    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : "Réponds-moi avec le résultat de l'outil.")) });
+    for (const p of r.proposals || []) window.showProposal(p, { log, followUp: (c) => ask(T(c.kind === "main" ? "C'est fait, continue." : c.kind === "guide" ? "C'est cliqué, montre-moi la suite." : c.kind === "acces" ? "C'est autorisé, continue." : "Réponds-moi avec le résultat de l'outil.")) });
     // what it keeps (#493): the window is outside content, so a memory is always a card
     for (const m of r.memorized || []) note(T("Retenu : " + m));
     for (const m of r.forgotten || []) note(T("Oublié : " + m));
@@ -254,10 +255,8 @@
   }
   let waiting = null;
   try { input.value = localStorage.getItem(DRAFT) || localStorage.getItem(FAILED) || ""; localStorage.removeItem(FAILED); } catch (_) {}
-  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); input.style.height = ""; ask(t); });
+  $("asst-form").addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; if (busy) return keep(t); input.value = ""; saveDraft(); ask(t); });
   input.addEventListener("input", saveDraft);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("asst-form").requestSubmit(); } });
-  input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(140, input.scrollHeight) + "px"; });
 
   // ---- live (#625): with Réglages > Choix des modèles > Live > « L'Assistant », the words are written in the box while
   // the user speaks, by the first model of the Live list (the engine moves to the next one if it fails). The question
@@ -317,7 +316,7 @@
       const text = [...said, interim].filter(Boolean).join(" ").trim();
       // a failure keeps the words in the box, to send or correct
       if (error) { input.value = text; saveDraft(); note(T(error)); return; }
-      input.value = ""; saveDraft(); input.style.height = "";
+      input.value = ""; saveDraft();
       if (text) ask(text);
     }
     function onEvent(e) {
