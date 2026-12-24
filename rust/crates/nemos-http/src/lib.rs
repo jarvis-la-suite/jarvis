@@ -99,17 +99,9 @@ fn notes_dir(data_dir: &Path) -> PathBuf {
     }
 }
 
-fn default_agents() -> Vec<Agent> {
-    ["recherche-web", "redaction", "bidouille"]
-        .into_iter()
-        .map(|id| Agent {
-            id: id.to_owned(),
-            name: id.to_owned(),
-        })
-        .collect()
-}
-
 fn agent_roster(data_dir: &Path) -> Vec<Agent> {
+    // reading them first drops the agents Nemos no longer comes with
+    nemos_core::agents::all(data_dir);
     let raw = read_raw_settings(data_dir);
     let name = raw
         .get("agentIdentities")
@@ -143,20 +135,7 @@ fn agent_roster(data_dir: &Path) -> Vec<Agent> {
                 })
                 .collect()
         })
-        .unwrap_or_else(|| {
-            default_agents()
-                .into_iter()
-                .map(|mut a| {
-                    a.name = match a.id.as_str() {
-                        "recherche-web" => "Recherche web".to_owned(),
-                        "redaction" => "Rédaction".to_owned(),
-                        "bidouille" => "Bidouille".to_owned(),
-                        other => other.to_owned(),
-                    };
-                    a
-                })
-                .collect()
-        });
+        .unwrap_or_default();
     for agent in stored {
         if !out.iter().any(|a| a.id == agent.id) {
             out.push(agent);
@@ -567,7 +546,7 @@ fn assistant_options(data_dir: &Path) -> Value {
             Some(h) => json!({ "provider": string(h.get("provider")), "model": string(h.get("model")) }),
             None => Value::Null,
         },
-        // Réglages > Choix des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
+        // Réglages > Usage des modèles > Live > « L'Assistant » (#625): the words written while the user speaks
         "live": nemos_core::live_talk::ready(data_dir),
         "casquettes": casquettes::for_agent(data_dir, "nemos")
             .iter()
@@ -3133,7 +3112,10 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
             .cloned()
             .unwrap_or_else(|| json!({}));
         if method == Method::GET && path == "/api/harnais" {
-            return json_response(&nemos_core::harnais::state(&paths.data_dir, &harnais, &env));
+            let mut out = nemos_core::harnais::state(&paths.data_dir, &harnais, &env);
+            let roots = nemos_core::harness_import::Roots::system();
+            out["tools"] = json!(nemos_core::harness_import::tools_view(&harnais, &roots));
+            return json_response(&out);
         }
         if method == Method::POST {
             let b = read_body(body, MAX_BODY)
@@ -3148,6 +3130,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
                 }
                 "/api/harnais/restore" => {
                     nemos_core::harnais::restore(&paths.data_dir, &env, &string(b.get("id")))
+                }
+                "/api/harnais/read" => nemos_core::harnais::set_read_skills(
+                    &paths.data_dir,
+                    b.get("on") == Some(&Value::Bool(true)),
+                ),
+                "/api/harnais/adopt" => {
+                    nemos_core::harnais::adopt(&paths.data_dir, &env, &string(b.get("dir")))
                 }
                 "/api/harnais/migrate" => {
                     nemos_core::harnais::migrate_all(&paths.data_dir, &env, &string(b.get("dir")))
@@ -3297,6 +3286,13 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         let r = match (&method, path.as_str()) {
             (&Method::GET, "/api/harness-import") => {
                 harness_import::view(&paths.data_dir, &harness_import::Roots::system())
+            }
+            (&Method::POST, "/api/harness-import") if b.get("remove").is_some() => {
+                harness_import::remove(
+                    &paths.data_dir,
+                    &harness_import::Roots::system(),
+                    &b["remove"],
+                )
             }
             (&Method::POST, "/api/harness-import") => harness_import::import(
                 &paths.data_dir,
@@ -3563,7 +3559,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
     }
     // ---- recording a meeting (#159, #477): the state, the commands, the chunks ----
     {
-        // Réglages > Choix des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
+        // Réglages > Usage des modèles > Live > « Mes réunions » (#625), the older transcriptionMode follows it
         let live = read_settings(&paths.data_dir)["liveFor"]["meetings"] == json!(true);
         let stream = live && nemos_core::stt_live::ready(&paths.data_dir);
         nemos_core::recorder::configure(live, stream);
@@ -3835,7 +3831,7 @@ async fn handle(State(state): State<AppState>, req: Request<Body>) -> Response<B
         else {
             return json_status(
                 StatusCode::CONFLICT,
-                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Choix des modèles > Live." }),
+                &json!({ "code": "noLive", "error": "Aucun modèle de la liste Live n'est disponible. Choisis-en un dans Réglages > Usage des modèles > Live." }),
             );
         };
         let first = format!("data: {}\n\n", json!({ "type": "start", "id": id }));

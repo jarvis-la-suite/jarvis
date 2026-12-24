@@ -1,6 +1,6 @@
 // The AI model lists (#625), the same in the first-launch guide (welcome.js) and in the settings:
 // - views "chat", "transcription", "tts", "live": one ordered list of models per kind of AI, reordered by drag and drop
-//   or the arrow keys; "models" shows the four as tabs (Settings > Choix des modèles);
+//   or the arrow keys; "models" shows the four as tabs (Settings > Usage des modèles);
 // - view "providers": one card per account, its key state, usage and plafond (Settings > Intelligence artificielle).
 // The page follows the contract of #625 (accounts, dictationSystem, tts and live lists) and hides what an older engine
 // does not give, so it keeps working before the engine catches up.
@@ -65,7 +65,9 @@
       // before #625 the conversation list lived in each app: the Dialogue's is the one in use
       let list = chains[u] || [];
       if (u === "chat" && !ai.current && r.apps && Array.isArray(r.apps.dialogue)) list = r.apps.dialogue;
-      const keep = (e) => u === "dictation" || !HIDDEN.has(String(e.provider));
+      // a model whose provider is not installed is not the user's choice: Gemini heads a list never saved (#723)
+      const absent = (e) => e.ready === false && ai.providers.some((p) => p.id === e.provider && !p.added);
+      const keep = (e) => u === "dictation" || (!HIDDEN.has(String(e.provider)) && !absent(e));
       ai.chains[u] = list.filter(keep).map(entry);
       ai.compatible[u] = ((r.compatible || {})[u] || []).filter(keep).map(entry);
       for (const e of list) {
@@ -393,12 +395,12 @@
       if (focus) { const f = box.querySelector(`[data-focus="${CSS.escape(focus)}"]`); if (f) f.focus(); }
     }
 
-    // ---------- Choix des modèles: one tab per kind of AI ----------
+    // ---------- Usage des modèles: one tab per kind of AI ----------
     function renderModels() {
       const wrap = el("div");
       wrap.append(el("p", { className: "muted", textContent: "Les modèles que Nemos utilise, par type d'IA, dans l'ordre." }));
       const tabs = Object.keys(TABS);
-      const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Choix des modèles" });
+      const bar = el("div", { className: "ai-tabs", role: "tablist", "aria-label": "Usage des modèles" });
       for (const u of tabs) {
         const b = el("button", { type: "button", role: "tab", id: "ai-tab-" + u, className: "ai-tab" + (u === tab ? " on" : ""), "aria-selected": String(u === tab), "aria-controls": "ai-panel-" + u, tabIndex: u === tab ? 0 : -1, textContent: TABS[u], dataset: { focus: "tab-" + u } });
         b.addEventListener("click", () => { tab = u; openMenu = ""; adding = null; render(); });
@@ -449,7 +451,7 @@
     // Whether a provider of the menu can serve this use ("all": the providers' page)
     function serves(id, use) {
       if (use === "all") return true;
-      if (id === "whisper") return use === "transcription";
+      if (id === "whisper") return use === "transcription" || use === "live";
       const p = providerOf(id);
       if (p.usages && p.usages.length) return p.usages.includes(USAGE[use]);
       return use === "chat" ? true : use === "transcription" ? LISTENERS.includes(id) : false;
@@ -839,6 +841,8 @@
         if (machine && x.minRamGb && x.minRamGb <= machine.ramGb && (!best.minRamGb || x.minRamGb >= best.minRamGb)) best = x;
       }
       if (local.models.some((x) => x.id === local.recommended)) best = local.models.find((x) => x.id === local.recommended);
+      // live text is read again every second: the lightest model keeps up on any computer
+      if (adding && adding.use === "live") best = local.models.reduce((a, b) => ((b.sizeMb || 0) < (a.sizeMb || 0) ? b : a));
       sel.value = wantModel && local.models.some((x) => x.id === wantModel) ? wantModel : local.model || (best && best.id);
       const installing = local.progress != null && !local.installed && !local.error;
       const go = el("button", { type: "button", className: "pill-btn primary", textContent: "Télécharger", disabled: installing });
@@ -846,7 +850,7 @@
       const note = el("p", { className: "muted small" });
       if (local.error) { note.className = "warn small"; note.textContent = local.error; }
       else if (installing) note.textContent = local.progress.step === "program" ? "Téléchargement du programme… tu peux continuer pendant ce temps." : "Téléchargement en cours… tu peux continuer pendant ce temps.";
-      else note.textContent = "Le modèle conseillé pour ton ordinateur est déjà choisi.";
+      else note.textContent = adding && adding.use === "live" ? "Le modèle le plus léger est déjà choisi : le texte suit mieux ta voix." : "Le modèle conseillé pour ton ordinateur est déjà choisi.";
       go.addEventListener("click", () => installLocal(body, sel.value));
       body.append(el("div", { className: "row" }, sel, go), meter, note);
       if (wantModel) { sel.scrollIntoView({ block: "center" }); sel.focus(); wantModel = ""; }
@@ -882,7 +886,7 @@
     // ---------- Fournisseurs d'IA: one card per account (#625) ----------
     function renderProviders() {
       const wrap = el("div");
-      wrap.append(el("p", { className: "muted", textContent: "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Choix des modèles." }));
+      wrap.append(el("p", { className: "muted", textContent: "Tes comptes d'IA et ce qu'ils consomment aujourd'hui. Les modèles se choisissent dans Usage des modèles." }));
       const list = el("div", { className: "ai-cards" });
       const sys = systemCard();
       if (sys) list.append(sys);
@@ -1154,15 +1158,13 @@
   async function mountAppPrompts(root, appId) {
     root.replaceChildren();
     const promptKey = APP_PROMPT[appId] || "";
-    const go = el("button", { type: "button", className: "link-btn", textContent: "Choix des modèles" });
+    const go = el("button", { type: "button", className: "link-btn", textContent: "Usage des modèles" });
     go.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "ia"); });
     root.append(el("p", { className: "muted small" }, el("span", { textContent: "Cette app suit les modèles choisis dans Réglages >" }), " ", go, "."));
     const holder = el("section", { className: "app-model-list" }, el("h3", { textContent: "Consigne" }));
     if (appId === "reunion") {
       // the meeting summary follows the templates (Settings > Modèles de synthèse), one per kind of meeting
-      const open = el("button", { type: "button", className: "pill-btn", textContent: "Ouvrir les modèles de synthèse" });
-      open.addEventListener("click", () => { const m = document.getElementById("app-settings"); if (m) m.hidden = true; if (window.openSetup) window.openSetup("", "syntheses"); });
-      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Nemos du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })), open);
+      holder.append(el("p", { className: "muted", textContent: "Les notes améliorées suivent tes modèles de synthèse." }), el("details", { className: "more" }, el("summary", { textContent: "En savoir plus" }), el("p", { className: "muted small", textContent: "Les notes améliorées d'une réunion suivent ses modèles de synthèse (un par type de réunion : coaching, premier appel…). Les questions posées sur une réunion utilisent la consigne de Nemos du Dialogue. La correction de la transcription, en fin de réunion, suit la consigne ci-dessous et aussi celle de l'app Dictée (hésitations et tics de langage retirés) ; la transcription brute reste disponible." })));
       root.append(holder);
       // #363: the transcript clean-up, its editable instruction and its on/off switch
       const state = await loadPromptState(["meeting"], appId);

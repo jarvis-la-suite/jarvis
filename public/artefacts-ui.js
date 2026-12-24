@@ -1,8 +1,6 @@
-// The end of the home: the installed apps, the pinned artefacts and the design charter. An artefact is untrusted:
+// The artefacts, pinned or imported: their list in the left panel (Agents), and the windows that show or import one. An artefact is untrusted:
 // a mock-up is only ever shown in the enclosed page the server builds (artefacts.rs), with scripts once installed.
 (() => {
-  const home = document.getElementById("notes-home");
-  if (!home) return;
   const T = (s) => (window.tr ? window.tr(s) : s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const own = (tag, cls, text) => { const e = el(tag, cls, text); e.dataset.noi18n = ""; return e; };   // names and content
@@ -84,109 +82,86 @@
   }
 
   // ---- import ----
+  const TYPES = [".html", ".htm", ".svg", ".md", ".markdown", ".txt", ".jsx", ".tsx"];
+  // the system's file window, opened on Documents where the page can ask for it (Chromium), else a plain file input
+  async function chooseFile(types = TYPES, mime = "text/plain") {
+    if (window.showOpenFilePicker) {
+      try {
+        const [h] = await window.showOpenFilePicker({ startIn: "documents", types: [{ accept: { [mime]: types } }] });
+        return await h.getFile();
+      } catch (e) { if (e.name === "AbortError") return null; }
+    }
+    return new Promise((done) => {
+      const input = el("input");
+      input.type = "file"; input.accept = types.join(",");
+      input.addEventListener("change", () => done(input.files[0] || null));
+      input.addEventListener("cancel", () => done(null));
+      input.click();
+    });
+  }
   function importForm() {
-    const file = el("input"), code = el("textarea"), msg = el("p", "dp-msg");
-    file.type = "file"; file.accept = ".html,.htm,.svg,.md,.markdown,.txt,.jsx,.tsx";
-    file.setAttribute("aria-label", T("Fichier de l'artefact"));
+    let file = null;
+    const drop = el("div", "art-drop"), what = el("p", "muted"), code = el("textarea"), msg = el("p", "dp-msg"), foot = el("div", "art-foot");
+    const pick = btn("btn-ghost", T("Choisir un fichier"), async () => take(await chooseFile()));
     code.rows = 8; code.placeholder = T("Ou colle ici le code de l'artefact"); code.setAttribute("aria-label", code.placeholder);
     msg.setAttribute("role", "status");
     const go = btn("btn-primary", T("Importer"), async () => {
-      const f = file.files[0];
+      const f = file;
       if (f && f.size > 1000000) { msg.textContent = T("Ce fichier est trop long."); return; }
-      go.disabled = true;
+      for (const x of [go, pick, code]) x.disabled = true;
+      msg.textContent = T("Import en cours…");
       const r = await call("/api/artefacts/import", { name: f ? f.name : "", content: f ? await f.text() : code.value });
-      go.disabled = false;
+      for (const x of [go, pick, code]) x.disabled = false;
       if (r.error) { msg.textContent = T(r.error); return; }
       importer.close(); await load(); view(r.id, false);
     });
+    function take(f) {
+      if (f) file = f;
+      what.textContent = file ? file.name : T("Dépose un fichier ici");
+      what.classList.toggle("muted", !file);
+      code.hidden = !!file;
+      msg.textContent = "";
+    }
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (!go.disabled) take(e.dataTransfer.files[0]); });
+    what.dataset.noi18n = "";
+    drop.append(what, pick);
+    foot.append(msg, go);
+    take(null);
     importer.title.textContent = T("Importer un artefact");
     importer.body.replaceChildren(
       el("p", "muted small", T("Un fichier .html, .svg ou .md de Claude, ou son code. Ce qui vient d'internet (polices, bibliothèques) ne se charge pas.")),
-      file, code, msg, go);
+      drop, code, foot);
     importer.modal.hidden = false;
+    pick.focus();
   }
 
-  // ---- the two sections of artefacts ----
-  const appsBox = el("div"), listBox = el("div"), designBox = el("div");
-  home.append(appsBox, listBox, designBox);
-  function row(a) {
-    const b = btn("art-row", null, () => view(a.id, false));
-    b.append(own("span", "art-name", a.name), el("span", "muted small", T(KINDS[a.kind] || "Document")));
-    return b;
+  // ---- the list in the left panel, under the agents (left-panel.js) ----
+  const FEW = 5;
+  let items = [], all = false;
+  // `leave`: closes the panel first where it floats over the page
+  function section(leave) {
+    const box = el("section", "lp-arts");
+    box.append(el("h3", "lp-arts-title", "Artefacts"));
+    for (const a of all ? items : items.slice(0, FEW)) {
+      const b = btn("lp-session", null, () => { leave(); view(a.id, a.app); }), who = el("span", "lp-who");
+      who.append(own("span", "lp-title", a.name), el("span", "lp-sub", a.app ? "App" : KINDS[a.kind] || "Document"));
+      b.append(who); box.append(b);
+    }
+    if (!all && items.length > FEW) box.append(btn("link-btn lp-more", `Tout afficher (${items.length})`, () => { all = true; window.LeftPanel.refresh(); }));
+    if (!items.length) box.append(btn("link-btn lp-more", "Créer un artefact", () => window.startSession("dialog", "nemos")));
+    box.append(btn("link-btn lp-more lp-import", "Importer un artefact", () => { leave(); importForm(); }));
+    return box;
   }
   async function load() {
     const d = await call("/api/artefacts");
-    const items = d.items || [];
-    const apps = items.filter((a) => a.app);
-    appsBox.replaceChildren();
-    if (apps.length) {
-      const grid = el("div", "art-apps");
-      for (const a of apps) {
-        const tile = btn("art-app", null, () => view(a.id, true));
-        tile.append(own("span", "art-initial", [...a.name][0] || "?"), own("span", "art-name", a.name));
-        tile.title = a.name;
-        grid.appendChild(tile);
-      }
-      appsBox.append(el("div", "home-section", "Tes apps"), grid);
-    }
-    const head = el("div", "art-section");
-    head.append(el("div", "home-section", "Artefacts"), btn("btn-ghost", "Importer un artefact", importForm));
-    listBox.replaceChildren(head);
-    if (!items.length) { listBox.appendChild(el("p", "muted small art-none", "Épingle un document du Dialogue, ou importe un artefact de Claude : il reste ici.")); return; }
-    const card = el("div", "list-card");
-    for (const a of items) card.appendChild(row(a));
-    listBox.appendChild(card);
+    if (d.error) return;
+    items = d.items || [];
+    window.LeftPanel.refresh();
   }
 
-  // ---- the design charter ----
-  let charter = { colors: [] };
-  const FIELDS = [["titleFont", "Police des titres", 100], ["textFont", "Police du texte", 100], ["tone", "Ton des textes", 500], ["notes", "Logo et remarques", 2000]];
-  function design() {
-    const card = el("div", "list-card art-design"), words = el("div", "art-words");
-    words.appendChild(el("p", "muted small", "Couleurs, polices et ton que Nemos suit quand il fabrique un document ou une maquette dans le Dialogue."));
-    const colors = el("div", "art-swatches");
-    for (const c of charter.colors) { const s = el("span", "art-swatch"); s.style.background = c; s.title = c; colors.appendChild(s); }
-    words.appendChild(colors);
-    const head = el("div", "art-section");
-    head.append(words, btn("pill-btn", "Modifier la charte", form));
-    card.appendChild(head);
-    designBox.replaceChildren(el("div", "home-section", "Design"), card);
-  }
-  function form() {
-    const f = el("form", "list-card art-design"), colors = el("div", "art-swatches"), msg = el("p", "dp-msg"), inputs = {};
-    msg.setAttribute("role", "status");
-    const add = btn("link-btn", "Ajouter une couleur", () => { colour("#5a2fd6"); });
-    function colour(value) {
-      const line = el("span", "art-colour"), input = el("input"), x = btn("link-btn", "×", () => { line.remove(); add.hidden = false; });
-      input.type = "color"; input.value = value; input.setAttribute("aria-label", T("Couleur"));
-      x.setAttribute("aria-label", T("Retirer cette couleur"));
-      line.append(input, x); colors.appendChild(line);
-      add.hidden = colors.children.length >= 8;
-    }
-    charter.colors.forEach(colour);
-    f.append(el("span", "art-label", "Couleurs (la première est la principale)"), colors, add);
-    for (const [key, label, max] of FIELDS) {
-      const wrap = el("label", "art-label", label), input = el(max > 100 ? "textarea" : "input");
-      input.maxLength = max; input.value = charter[key] || ""; input.dataset.noi18n = "";
-      if (max > 100) input.rows = key === "notes" ? 4 : 2;
-      inputs[key] = input; wrap.appendChild(input); f.appendChild(wrap);
-    }
-    const acts = el("div", "row"), ok = el("button", "btn-primary", "Enregistrer");
-    ok.type = "submit";
-    acts.append(ok, btn("btn-ghost", "Annuler", design));
-    f.append(msg, acts);
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const body = { colors: [...colors.querySelectorAll("input")].map((i) => i.value) };
-      for (const [key] of FIELDS) body[key] = inputs[key].value;
-      const r = await call("/api/charte", body);
-      if (r.error) { msg.textContent = T(r.error); return; }
-      charter = r; design();
-    });
-    designBox.replaceChildren(el("div", "home-section", "Design"), f);
-  }
-
+  window.Artefacts = { call, windowOf, chooseFile, section };   // design-ui.js uses the first three
   document.addEventListener("nemos:artefacts", load);   // one was pinned (docs-panel.js)
   load();
-  call("/api/charte").then((c) => { if (!c.error) charter = c; design(); });
 })();

@@ -182,7 +182,7 @@ function idle() {
   setTimeout(startWake, 400);
 }
 
-// A link to Réglages > Choix des modèles at the end of an error message.
+// A link to Réglages > Usage des modèles at the end of an error message.
 function addAiSettingsLink(msg) {
   const b = document.createElement("button");
   b.type = "button";
@@ -2039,16 +2039,18 @@ $("side-machine-switch-model").addEventListener("click", () => {
 });
 function showSetupSection(name) {
   // the former "Mode focus" section is now the Focus app's settings
-  if (name === "focus") { window.AppSettings.pick("focus"); name = "apps"; }
+  // so are the meeting templates and the folder of the code tools
+  const part = { focus: "focus", syntheses: "reunion", harnais: "code" }[name], at = $("app-" + name);
+  if (part) { window.AppSettings.pick(part); name = "apps"; }
   const secs = [...document.querySelectorAll(".set-sec")];
-  if (!secs.some((s) => s.dataset.sec === name)) name = "profil";
+  if (!secs.some((s) => s.dataset.sec === name)) name = "general";
   for (const s of secs) s.hidden = s.dataset.sec !== name;
   for (const b of document.querySelectorAll("#set-nav button")) b.classList.toggle("on", b.dataset.sec === name);
   localStorage.setItem("nemos.setupSection", name);
   document.querySelector(".set-body").scrollTop = 0;
-  if (name === "syntheses" && window.loadTemplates) window.loadTemplates();
   if (name === "skills" && window.refreshCasquettes) window.refreshCasquettes();
   if (name === "apps" && window.AppSettings) window.AppSettings.show();
+  if (part && at) at.scrollIntoView();
 }
 $("set-nav").addEventListener("click", (e) => {
   const b = e.target.closest("[data-sec]");
@@ -2065,7 +2067,7 @@ function openSetup(_msg = "", section = "") {
   refreshKeyState(); loadProvider(); loadStartup(); loadUpdateSettings(); loadNotesFolder(); loadNotesMarkdown();
   if (window.loadConnectors) window.loadConnectors();
   if (window.loadNotify) window.loadNotify();   // phone notifications (#524): the ntfy state may have changed
-  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "profil");
+  showSetupSection(section || localStorage.getItem("nemos.setupSection") || "general");
   refreshVoices();
   loadSettings();
 }
@@ -2165,10 +2167,21 @@ function setSidePanel(open, { focus = false } = {}) {
 $("settings-btn").addEventListener("click", () => setSidePanel(!sideOpen(), { focus: true }));
 $("side-close").addEventListener("click", () => { setSidePanel(false); $("settings-btn").focus(); });
 $("side-settings").addEventListener("click", openSettings);
+// a window too low for the whole panel: "Dictionnaire" and "Paramètres" share a line
+(() => {
+  const panel = $("side-panel"), top = panel.querySelector(".side-body");
+  const fit = () => {
+    panel.classList.remove("tight");
+    panel.classList.toggle("tight", top.scrollHeight > top.clientHeight + 1);
+  };
+  const seen = new ResizeObserver(fit);
+  seen.observe(panel);
+  for (const card of panel.querySelectorAll(".side-card")) seen.observe(card);
+})();
 // Esc only when focus is inside, so it doesn't fight the other Escape handlers (drawers, modals)
 $("side-panel").addEventListener("keydown", (e) => { if (e.key === "Escape") { setSidePanel(false); $("settings-btn").focus(); } });
 
-// Settings > Choix des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
+// Settings > Usage des modèles (one ordered list per use, as in the first-launch guide) and Fournisseurs d'IA
 // (one card per account), both drawn by chain-ui.js (#625).
 let aiSettings = null, aiProviders = null;
 function loadProvider() {
@@ -2516,9 +2529,15 @@ function showUpdateCard(u) {
 // The chip sits before the gear; when the window leaves no room for its label it shrinks to its dot (the label stays for screen readers).
 function placeUpdateChip() {
   const bar = document.querySelector(".topbar"), chip = $("update-chip");
+  const cs = getComputedStyle(bar), actions = bar.querySelector(".top-actions");
+  bar.classList.remove("chip-dot", "tabs-tight", "tabs-icons");
+  if (!chip.hidden) bar.classList.add("chip-dot");   // the tabs are measured with the chip at its smallest
+  // The tabs tighten, then keep only their icons, before they slide under the gear: the docked panels take their share of the
+  // window, so its width alone does not tell (first column: 58 px, see style.css).
+  const crowded = () => bar.querySelector(".brand").offsetWidth + actions.offsetWidth + 58 + 2 * parseFloat(cs.columnGap) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > bar.clientWidth;
+  for (const c of ["tabs-tight", "tabs-icons"]) if (crowded()) bar.classList.add(c);
   bar.classList.remove("chip-dot");
   if (chip.hidden) return;
-  const cs = getComputedStyle(bar);
   const col = (bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 * parseFloat(cs.columnGap) - bar.querySelector(".brand").offsetWidth) / 2;
   if (bar.querySelector(".top-actions").offsetWidth > col) bar.classList.add("chip-dot");
 }
