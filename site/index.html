@@ -3,8 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nemos - Nemos</title>
-<meta name="description" content="Nemos prend vos notes de réunion à votre place : transcription en direct, résumé et tâches, sans robot dans l'appel. Gratuit et open source.">
+<title>Nemos : notes de réunion sans bot, dictée et assistant IA gratuit</title>
+<meta name="description" content="Nemos prend vos notes de réunion depuis votre ordinateur, sans bot dans l'appel : transcription en direct, résumé, tâches. Dictée, chat et agents IA. Gratuit, open source, Windows, Mac et Linux.">
+<link rel="canonical" href="https://nemos-suite.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nemos">
+<meta property="og:url" content="https://nemos-suite.com/">
+<meta property="og:title" content="Nemos : notes de réunion sans bot, dictée et assistant IA gratuit">
+<meta property="og:description" content="Nemos prend vos notes de réunion depuis votre ordinateur, sans bot dans l'appel : transcription en direct, résumé, tâches. Dictée, chat et agents IA. Gratuit, open source, Windows, Mac et Linux.">
+<meta property="og:image" content="https://nemos-suite.com/img/note.png">
+<meta property="og:image:width" content="1770">
+<meta property="og:image:height" content="1140">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Nemos Desktop",
+   "alternateName": [
+    "Nemos",
+    "Jarvis"
+   ],
+   "url": "https://nemos-suite.com/",
+   "description": "Nemos prend vos notes de réunion depuis votre ordinateur, sans bot dans l'appel : transcription en direct, résumé, tâches. Dictée, chat et agents IA. Gratuit, open source, Windows, Mac et Linux.",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Windows, macOS, Linux",
+   "isAccessibleForFree": true,
+   "license": "https://opensource.org/license/mit",
+   "image": "https://nemos-suite.com/img/icon-192.png",
+   "screenshot": "https://nemos-suite.com/img/note.png",
+   "downloadUrl": "https://github.com/nemos-suite/nemos-desktop/releases/latest",
+   "softwareHelp": "https://docs.nemos-suite.com/",
+   "sameAs": [
+    "https://github.com/nemos-suite/nemos-desktop"
+   ],
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Nemos envoie-t-il un bot dans mes réunions ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non. Il écoute votre micro et le son de votre ordinateur : cela marche avec Zoom, Meet, Teams, un appel ou une réunion autour d'une table. C'est à vous de prévenir les participants."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Nemos est-il vraiment gratuit ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, l'application est gratuite et open source (licence MIT). Seuls les services d'IA que vous branchez peuvent être payants. Avec une clé Gemini gratuite ou un modèle installé sur votre ordinateur, vous ne payez aucun service."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Où vont mes enregistrements et mes notes ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ils sont rangés sur votre ordinateur, et Nemos n'a pas de serveur qui les reçoit. Pour transcrire ou répondre, le son ou le texte part chez l'IA que vous avez choisie, sauf si elle tourne sur votre ordinateur."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Peut-on tout faire sans internet ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "La transcription et les réponses peuvent tourner sur votre ordinateur, avec un modèle local comme ceux d'Ollama. Il faut internet pour installer ces modèles, et pour les services en ligne comme l'agenda."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Sur quels systèmes Nemos marche-t-il ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows, macOS et Linux (Ubuntu, Debian, Mint). Windows est le mieux testé. Sous Linux avec Wayland, les raccourcis ne marchent que dans la fenêtre de Nemos."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quel rapport entre Nemos et Jarvis ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "C'est le même projet : Nemos Desktop s'appelait Jarvis jusqu'à la version 1.63."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#7c4dff">
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -18,6 +116,7 @@
   <nav class="main" aria-label="Navigation">
     <a href="index.html#fonctions"><span data-l="fr">Fonctions</span><span data-l="en" lang="en">Features</span></a>
     <a href="index.html#telecharger"><span data-l="fr">Télécharger</span><span data-l="en" lang="en">Download</span></a>
+    <a data-l="fr" href="https://docs.nemos-suite.com/fr/">Documentation</a><a data-l="en" lang="en" href="https://docs.nemos-suite.com/">Documentation</a>
     <a href="https://github.com/nemos-suite/nemos-desktop">GitHub</a>
     <a href="https://buy.stripe.com/dRmcMX1PEcXmc0raIH9k406" target="_blank" rel="noopener"><span data-l="fr">Soutenir</span><span data-l="en" lang="en">Support</span></a>
     <button class="lang" type="button" lang="en">English</button>
@@ -40,7 +139,7 @@
   <h2><span data-l="fr">Ce que Nemos résout</span><span data-l="en" lang="en">What Nemos solves</span></h2>
   <div class="cards">
     <div class="card"><h3><span data-l="fr">Des notes de réunion sans effort</span><span data-l="en" lang="en">Effortless meeting notes</span></h3><p><span data-l="fr">Transcription en direct avec distinction des interlocuteurs, résumé selon le modèle de votre choix et tâches suggérées. Vous restez dans la conversation.</span><span data-l="en" lang="en">Live transcript that tells speakers apart, a summary following the template you choose, and suggested tasks. You stay in the conversation.</span></p></div>
-    <div class="card"><h3><span data-l="fr">Dicter partout</span><span data-l="en" lang="en">Dictate anywhere</span></h3><p><span data-l="fr">Maintenez Ctrl + Windows et parlez : le texte s'écrit dans votre e-mail, Notion ou Word. Sur Windows ; sur Mac et Linux, la dictée dans les autres applications n'est pas encore disponible.</span><span data-l="en" lang="en">Hold Ctrl + Windows and speak: the text is typed into your e-mail, Notion or Word. On Windows; dictation into other apps is not available on Mac and Linux yet.</span></p></div>
+    <div class="card"><h3><span data-l="fr">Dicter partout</span><span data-l="en" lang="en">Dictate anywhere</span></h3><p><span data-l="fr">Maintenez un raccourci (Ctrl + Windows sous Windows) et parlez : le texte s'écrit dans votre e-mail, Notion ou Word. Sur Mac, il faut l'autorisation Accessibilité ; sous Linux avec Wayland, le raccourci ne marche que dans Nemos.</span><span data-l="en" lang="en">Hold a shortcut (Ctrl + Windows on Windows) and speak: the text is typed into your e-mail, Notion or Word. On Mac it needs the Accessibility permission; on Linux with Wayland the shortcut only works inside Nemos.</span></p></div>
     <div class="card"><h3><span data-l="fr">Des connecteurs</span><span data-l="en" lang="en">Connectors</span></h3><p><span data-l="fr">Partagez une note vers Notion, Slack, Teams, Discord, Google Chat, par e-mail, Brevo ou un webhook. Rien n'est envoyé avant votre clic.</span><span data-l="en" lang="en">Share a note to Notion, Slack, Teams, Discord, Google Chat, by e-mail, Brevo or a webhook. Nothing is sent before you click.</span></p></div>
     <div class="card"><h3><span data-l="fr">Agenda et concentration</span><span data-l="en" lang="en">Calendar and focus</span></h3><p><span data-l="fr">Connectez votre agenda Google : Nemos prévient quand une réunion commence. Le mode focus découpe une tâche en petites étapes avec un minuteur.</span><span data-l="en" lang="en">Connect your Google calendar: Nemos tells you when a meeting starts. Focus mode splits a task into small steps with a timer.</span></p></div>
   </div>
@@ -77,7 +176,7 @@
     <a class="btn primary" href="https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-macOS.dmg">macOS<small>Nemos-Desktop-macOS.dmg</small></a>
     <a class="btn primary" href="https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Linux-x64.deb">Linux<small>Ubuntu, Debian, Mint (.deb x64)</small></a>
   </div>
-  <p class="small"><span data-l="fr">Autres versions (Linux arm64, anciennes versions) : <a href="https://github.com/nemos-suite/nemos-desktop/releases/latest">toutes les versions</a>. Nemos n'est pas encore signé par un grand éditeur : Windows ou macOS peut afficher un avertissement à la première ouverture, les étapes sont détaillées dans le <a href="https://github.com/nemos-suite/nemos-desktop/blob/main/README.fr.md">guide</a>. Pour la voix, Nemos utilise Google Chrome ou Microsoft Edge.</span><span data-l="en" lang="en">Other builds (Linux arm64, older versions): <a href="https://github.com/nemos-suite/nemos-desktop/releases/latest">all releases</a>. Nemos is not signed by a big publisher yet: Windows or macOS may show a warning on first launch, steps are in the <a href="https://github.com/nemos-suite/nemos-desktop/blob/main/README.md">guide</a>. For voice, Nemos uses Google Chrome or Microsoft Edge.</span></p>
+  <p class="small"><span data-l="fr">Autres versions (Linux arm64, anciennes versions) : <a href="https://github.com/nemos-suite/nemos-desktop/releases/latest">toutes les versions</a>. Nemos n'est pas encore signé par un grand éditeur : Windows ou macOS peut afficher un avertissement à la première ouverture, les étapes sont détaillées dans le <a href="https://github.com/nemos-suite/nemos-desktop/blob/main/README.fr.md">guide</a>.</span><span data-l="en" lang="en">Other builds (Linux arm64, older versions): <a href="https://github.com/nemos-suite/nemos-desktop/releases/latest">all releases</a>. Nemos is not signed by a big publisher yet: Windows or macOS may show a warning on first launch, steps are in the <a href="https://github.com/nemos-suite/nemos-desktop/blob/main/README.md">guide</a>.</span></p>
 </section>
 
 <section id="cout">
@@ -99,6 +198,23 @@
     </tbody>
   </table>
   <p class="small"><span data-l="fr">Une réunion d'une heure = une heure d'audio transcrit + un résumé (≈ 15 000 tokens lus, 2 000 écrits) ; une journée de dialogue = 30 échanges (≈ 50 000 tokens lus, 10 000 écrits). Sur ton ordinateur (Ollama, Ce PC), l'électricité d'une heure de transcription revient à ≈ 0,05–0,10 $. Les tarifs bougent : vérifie-les dans le guide avant de choisir.</span><span data-l="en" lang="en">A one-hour meeting = one hour of audio transcribed + a summary (≈ 15,000 tokens read, 2,000 written); a day of dialogue = 30 exchanges (≈ 50,000 tokens read, 10,000 written). On your computer (Ollama, This PC), the electricity of an hour of transcription is ≈ $0.05–0.10. Prices move: check them in the guide before choosing.</span></p>
+</section>
+
+<section id="questions">
+  <h2><span data-l="fr">Questions fréquentes</span><span data-l="en" lang="en">Common questions</span></h2>
+  <h3><span data-l="fr">Nemos envoie-t-il un bot dans mes réunions ?</span><span data-l="en" lang="en">Does Nemos send a bot into my meetings?</span></h3>
+  <p><span data-l="fr">Non. Il écoute votre micro et le son de votre ordinateur : cela marche avec Zoom, Meet, Teams, un appel ou une réunion autour d'une table. C'est à vous de prévenir les participants.</span><span data-l="en" lang="en">No. It listens to your microphone and your computer's sound, so it works with Zoom, Meet, Teams, a phone call or a meeting around a table. It is up to you to tell the participants.</span></p>
+  <h3><span data-l="fr">Nemos est-il vraiment gratuit ?</span><span data-l="en" lang="en">Is Nemos really free?</span></h3>
+  <p><span data-l="fr">Oui, l'application est gratuite et open source (licence MIT). Seuls les services d'IA que vous branchez peuvent être payants. Avec une clé Gemini gratuite ou un modèle installé sur votre ordinateur, vous ne payez aucun service.</span><span data-l="en" lang="en">Yes, the app is free and open source (MIT license). Only the AI services you connect can cost money. With a free Gemini key or a model installed on your computer, you pay for no service.</span></p>
+  <h3><span data-l="fr">Où vont mes enregistrements et mes notes ?</span><span data-l="en" lang="en">Where do my recordings and notes go?</span></h3>
+  <p><span data-l="fr">Ils sont rangés sur votre ordinateur, et Nemos n'a pas de serveur qui les reçoit. Pour transcrire ou répondre, le son ou le texte part chez l'IA que vous avez choisie, sauf si elle tourne sur votre ordinateur.</span><span data-l="en" lang="en">They are kept on your computer, and Nemos has no server that receives them. To transcribe or answer, the sound or text goes to the AI you chose, unless it runs on your computer.</span></p>
+  <h3><span data-l="fr">Peut-on tout faire sans internet ?</span><span data-l="en" lang="en">Can everything run without internet?</span></h3>
+  <p><span data-l="fr">La transcription et les réponses peuvent tourner sur votre ordinateur, avec un modèle local comme ceux d'Ollama. Il faut internet pour installer ces modèles, et pour les services en ligne comme l'agenda.</span><span data-l="en" lang="en">Transcription and answers can run on your computer, with a local model such as those of Ollama. You need internet to install these models, and for online services such as your calendar.</span></p>
+  <h3><span data-l="fr">Sur quels systèmes Nemos marche-t-il ?</span><span data-l="en" lang="en">Which systems does Nemos run on?</span></h3>
+  <p><span data-l="fr">Windows, macOS et Linux (Ubuntu, Debian, Mint). Windows est le mieux testé. Sous Linux avec Wayland, les raccourcis ne marchent que dans la fenêtre de Nemos.</span><span data-l="en" lang="en">Windows, macOS and Linux (Ubuntu, Debian, Mint). Windows is the best tested. On Linux with Wayland, shortcuts only work inside the Nemos window.</span></p>
+  <h3><span data-l="fr">Quel rapport entre Nemos et Jarvis ?</span><span data-l="en" lang="en">How are Nemos and Jarvis related?</span></h3>
+  <p><span data-l="fr">C'est le même projet : Nemos Desktop s'appelait Jarvis jusqu'à la version 1.63.</span><span data-l="en" lang="en">They are the same project: Nemos Desktop was called Jarvis up to version 1.63.</span></p>
+  <p><span data-l="fr">Le reste est dans la <a href="https://docs.nemos-suite.com/fr/">documentation</a>.</span><span data-l="en" lang="en">The rest is in the <a href="https://docs.nemos-suite.com/">documentation</a>.</span></p>
 </section>
 
 <section class="support" id="soutenir">
