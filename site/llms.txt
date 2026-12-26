@@ -10,6 +10,15 @@ It also dictates anywhere on your computer (hold a shortcut and speak), answers 
 - Meeting notes: live transcript, summary following the template you choose, suggested tasks.
 - 12 languages: English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Japanese, Hindi, Bengali, Arabic.
 
+## Common questions
+
+- **Does Nemos send a bot into my meetings?** No. It listens to your microphone and your computer's sound, so it works with Zoom, Meet, Teams, a phone call or a meeting around a table. It is up to you to tell the participants.
+- **Is Nemos really free?** Yes, the app is free and open source (MIT license). Only the AI services you connect can cost money. With a free Gemini key or a model installed on your computer, you pay for no service.
+- **Where do my recordings and notes go?** They are kept on your computer, and Nemos has no server that receives them. To transcribe or answer, the sound or text goes to the AI you chose, unless it runs on your computer.
+- **Can everything run without internet?** Transcription and answers can run on your computer, with a local model such as those of Ollama. You need internet to install these models, and for online services such as your calendar.
+- **Which systems does Nemos run on?** Windows, macOS and Linux (Ubuntu, Debian, Mint). Windows is the best tested. On Linux with Wayland, shortcuts only work inside the Nemos window.
+- **How are Nemos and Jarvis related?** They are the same project: Nemos Desktop was called Jarvis up to version 1.63.
+
 ## Download
 
 - [Windows](https://github.com/nemos-suite/nemos-desktop/releases/latest/download/Nemos-Desktop-Setup.exe): Nemos-Desktop-Setup.exe.
